@@ -198,7 +198,8 @@
         "delete": "Delete",
         "deleteConfirm": "Delete the template \"{name}\"?",
         "cancel": "Cancel",
-        "actions": "Actions"
+        "actions": "Actions",
+        "editAction": "Edit"
     },
     "schedules": {
         "title": "Scheduled exports",
@@ -250,7 +251,8 @@
             "5": "Friday",
             "6": "Saturday"
         },
-        "noDisks": "No storage disks are configured."
+        "noDisks": "No storage disks are configured.",
+        "editAction": "Edit"
     },
     "permissions": {
         "import": {

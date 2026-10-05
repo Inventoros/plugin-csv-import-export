@@ -101,7 +101,7 @@ const mappedCount = (template) => Object.values(template.mapping ?? {}).filter((
                                 <td class="muted">{{ formatDate(template.updatedAt) }}</td>
                                 <td>
                                     <div class="actions" style="justify-content: flex-end">
-                                        <Button variant="secondary" size="xs" @click="edit(template)">{{ t('templates.edit') }}</Button>
+                                        <Button variant="secondary" size="xs" @click="edit(template)">{{ t('templates.editAction') }}</Button>
                                         <Button variant="ghost" size="xs" @click="destroy(template)">{{ t('templates.delete') }}</Button>
                                     </div>
                                 </td>

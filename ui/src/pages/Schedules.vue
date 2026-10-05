@@ -150,7 +150,7 @@ const resultVariant = (status) => ({ sent: 'success', stored: 'success', skipped
                                 <td>
                                     <div class="actions" style="justify-content: flex-end">
                                         <Button variant="secondary" size="xs" @click="runNow(schedule)">{{ t('schedules.runNow') }}</Button>
-                                        <Button variant="secondary" size="xs" @click="edit(schedule)">{{ t('schedules.edit') }}</Button>
+                                        <Button variant="secondary" size="xs" @click="edit(schedule)">{{ t('schedules.editAction') }}</Button>
                                         <Button variant="ghost" size="xs" @click="destroy(schedule)">{{ t('schedules.delete') }}</Button>
                                     </div>
                                 </td>
