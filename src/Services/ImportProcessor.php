@@ -127,8 +127,9 @@ final class ImportProcessor
 
         ActingUser::run($user, function () use ($run, $user, $entity): void {
             if ($run->status === Run::STATUS_QUEUED) {
-                // A fresh start: the counts so far were the dry run's.
-                RunError::query()->where('run_id', $run->id)->where('phase', RunError::PHASE_IMPORT)->delete();
+                // A fresh start: the counts and errors so far were the dry
+                // run's. Every row is checked again, so its errors return.
+                RunError::query()->where('run_id', $run->id)->delete();
                 $run->forceFill([
                     'status' => Run::STATUS_IMPORTING, 'committed_rows' => 0, 'started_at' => now(), 'finished_at' => null,
                     'created_count' => 0, 'updated_count' => 0, 'unchanged_count' => 0, 'held_count' => 0, 'error_count' => 0,

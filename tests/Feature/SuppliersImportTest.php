@@ -79,6 +79,10 @@ final class SuppliersImportTest extends TestCase
 
         $this->assertSame('Globex', $this->suppliers()->where('code', 'S2')->value('name'));
         $this->assertFalse($this->suppliers()->where('code', 'S3')->exists(), 'a new supplier needs a name');
+
+        // The import replaces the dry run's errors: each problem is listed once.
+        $this->assertSame(1, RunError::query()->where('run_id', $run->id)->count());
+        $this->assertSame(RunError::PHASE_IMPORT, RunError::query()->where('run_id', $run->id)->value('phase'));
     }
 
     public function test_duplicate_rows_in_one_file_are_rejected(): void
