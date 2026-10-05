@@ -4,6 +4,7 @@
     "coreNote": "产品、订单和用户在核心导入/导出页面中导入和导出。",
     "coreLink": "打开核心导入/导出",
     "nav": {
+        "title": "CSV 导入/导出",
         "back": "返回 CSV 导入/导出",
         "templates": "映射模板",
         "schedules": "定时导出"

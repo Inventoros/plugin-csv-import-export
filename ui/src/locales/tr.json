@@ -4,6 +4,7 @@
     "coreNote": "Ürünler, siparişler ve kullanıcılar ana İçe/Dışa Aktarma sayfasından içe ve dışa aktarılır.",
     "coreLink": "Ana İçe/Dışa Aktarma'yı aç",
     "nav": {
+        "title": "CSV İçe/Dışa Aktarma",
         "back": "CSV İçe/Dışa Aktarma'ya dön",
         "templates": "Eşleme şablonları",
         "schedules": "Zamanlanmış dışa aktarmalar"

@@ -4,6 +4,7 @@
     "coreNote": "Products, orders and users are imported and exported from the core Import/Export page.",
     "coreLink": "Open core Import/Export",
     "nav": {
+        "title": "CSV Import/Export",
         "back": "Back to CSV Import/Export",
         "templates": "Mapping templates",
         "schedules": "Scheduled exports"

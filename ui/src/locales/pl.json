@@ -4,6 +4,7 @@
     "coreNote": "Produkty, zamówienia i użytkownicy są importowani i eksportowani na głównej stronie Import/eksport.",
     "coreLink": "Otwórz główny Import/eksport",
     "nav": {
+        "title": "Import/eksport CSV",
         "back": "Powrót do Import/eksport CSV",
         "templates": "Szablony mapowania",
         "schedules": "Zaplanowane eksporty"

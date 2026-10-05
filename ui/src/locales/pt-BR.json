@@ -4,6 +4,7 @@
     "coreNote": "Produtos, pedidos e usuários são importados e exportados pela página principal de Importação/Exportação.",
     "coreLink": "Abrir Importação/Exportação principal",
     "nav": {
+        "title": "Importação/Exportação CSV",
         "back": "Voltar para Importação/Exportação CSV",
         "templates": "Modelos de mapeamento",
         "schedules": "Exportações agendadas"

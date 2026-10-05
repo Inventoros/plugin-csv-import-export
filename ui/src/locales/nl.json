@@ -4,6 +4,7 @@
     "coreNote": "Producten, bestellingen en gebruikers worden geïmporteerd en geëxporteerd via de centrale pagina Importeren/Exporteren.",
     "coreLink": "Centrale Importeren/Exporteren openen",
     "nav": {
+        "title": "CSV-import/-export",
         "back": "Terug naar CSV-import/-export",
         "templates": "Koppelingssjablonen",
         "schedules": "Geplande exports"

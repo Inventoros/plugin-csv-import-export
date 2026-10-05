@@ -4,6 +4,7 @@
     "coreNote": "Produkte, Bestellungen und Benutzer werden über die zentrale Import/Export-Seite importiert und exportiert.",
     "coreLink": "Zentrale Import/Export-Seite öffnen",
     "nav": {
+        "title": "CSV-Import/-Export",
         "back": "Zurück zu CSV-Import/-Export",
         "templates": "Zuordnungsvorlagen",
         "schedules": "Geplante Exporte"

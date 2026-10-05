@@ -155,6 +155,7 @@ final class CsvImportExportPlugin
     {
         register_menu_item([
             'label' => 'CSV Import/Export',
+            'label_key' => 'plugins.'.self::SLUG.'.nav.title',
             'route' => self::ROUTE.'index',
             'permission' => [Permissions::import(), Permissions::export()],
             'position' => 850,

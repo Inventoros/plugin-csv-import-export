@@ -4,6 +4,7 @@
     "coreNote": "Prodotti, ordini e utenti si importano ed esportano dalla pagina principale Importazione/Esportazione.",
     "coreLink": "Apri Importazione/Esportazione principale",
     "nav": {
+        "title": "Importazione/Esportazione CSV",
         "back": "Torna a Importazione/Esportazione CSV",
         "templates": "Modelli di mappatura",
         "schedules": "Esportazioni pianificate"
