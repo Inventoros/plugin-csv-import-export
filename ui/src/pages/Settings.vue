@@ -1,5 +1,5 @@
 <script setup>
-// The plugin's settings page, rendered by register_page('starter.settings').
+// The plugin's settings page, rendered by register_page('csv-import-export.settings').
 // Layout, building blocks and Inertia come from the app (window.Inventoros),
 // so the page looks and behaves like a core page and shares its state.
 import { computed } from 'vue';
@@ -17,7 +17,7 @@ const { PageHeader, Card, Button } = ui;
 const Input = ui.Input ?? null;
 
 const props = defineProps({
-    title: { type: String, default: 'Starter' },
+    title: { type: String, default: 'CSV Import/Export' },
     settings: { type: Object, required: true },
     activity: { type: Array, default: () => [] },
     updateUrl: { type: String, required: true },
@@ -39,40 +39,40 @@ const hasActivity = computed(() => props.activity.length > 0);
 <template>
     <Head :title="title" />
     <AppLayout>
-        <div class="starter-page">
+        <div class="csv-import-export-page">
             <PageHeader :title="t('settings.title')" :description="t('settings.description')" />
 
-            <p class="starter-greeting">{{ settings.greeting }}</p>
+            <p class="csv-import-export-greeting">{{ settings.greeting }}</p>
 
             <Card>
-                <form class="starter-form" @submit.prevent="submit">
-                    <div class="starter-field">
-                        <label for="starter-greeting" class="starter-label">{{ t('settings.greeting') }}</label>
+                <form class="csv-import-export-form" @submit.prevent="submit">
+                    <div class="csv-import-export-field">
+                        <label for="csv-import-export-greeting" class="csv-import-export-label">{{ t('settings.greeting') }}</label>
                         <component
                             :is="Input"
                             v-if="Input"
-                            id="starter-greeting"
+                            id="csv-import-export-greeting"
                             v-model="form.greeting"
                             :invalid="Boolean(form.errors.greeting)"
                             maxlength="120"
                         />
                         <input
                             v-else
-                            id="starter-greeting"
+                            id="csv-import-export-greeting"
                             v-model="form.greeting"
-                            class="starter-input"
+                            class="csv-import-export-input"
                             type="text"
                             maxlength="120"
                         />
-                        <p class="starter-help">{{ t('settings.greetingHelp') }}</p>
-                        <p v-if="form.errors.greeting" class="starter-error">{{ form.errors.greeting }}</p>
+                        <p class="csv-import-export-help">{{ t('settings.greetingHelp') }}</p>
+                        <p v-if="form.errors.greeting" class="csv-import-export-error">{{ form.errors.greeting }}</p>
                     </div>
 
-                    <div class="starter-field starter-check">
-                        <input id="starter-log-low-stock" v-model="form.log_low_stock" type="checkbox" />
+                    <div class="csv-import-export-field csv-import-export-check">
+                        <input id="csv-import-export-log-low-stock" v-model="form.log_low_stock" type="checkbox" />
                         <div>
-                            <label for="starter-log-low-stock" class="starter-label">{{ t('settings.logLowStock') }}</label>
-                            <p class="starter-help">{{ t('settings.logLowStockHelp') }}</p>
+                            <label for="csv-import-export-log-low-stock" class="csv-import-export-label">{{ t('settings.logLowStock') }}</label>
+                            <p class="csv-import-export-help">{{ t('settings.logLowStockHelp') }}</p>
                         </div>
                     </div>
 
@@ -84,16 +84,16 @@ const hasActivity = computed(() => props.activity.length > 0);
                 </form>
             </Card>
 
-            <Card class="starter-activity">
-                <h2 class="starter-heading">{{ t('settings.activity') }}</h2>
-                <ul v-if="hasActivity" class="starter-list">
+            <Card class="csv-import-export-activity">
+                <h2 class="csv-import-export-heading">{{ t('settings.activity') }}</h2>
+                <ul v-if="hasActivity" class="csv-import-export-list">
                     <li v-for="line in activity" :key="line.id">
-                        <span class="starter-type">{{ line.type }}</span>
+                        <span class="csv-import-export-type">{{ line.type }}</span>
                         <span>{{ line.message }}</span>
-                        <time :datetime="line.created_at" class="starter-help">{{ formatDate(line.created_at) }}</time>
+                        <time :datetime="line.created_at" class="csv-import-export-help">{{ formatDate(line.created_at) }}</time>
                     </li>
                 </ul>
-                <p v-else class="starter-help">{{ t('settings.noActivity') }}</p>
+                <p v-else class="csv-import-export-help">{{ t('settings.noActivity') }}</p>
             </Card>
         </div>
     </AppLayout>
@@ -102,36 +102,36 @@ const hasActivity = computed(() => props.activity.length > 0);
 <style scoped>
 /* The app's Tailwind build does not scan plugins: style with the design
    tokens (HSL triplets that follow the light and dark theme). */
-.starter-page {
+.csv-import-export-page {
     display: flex;
     flex-direction: column;
     gap: 1.5rem;
 }
-.starter-greeting {
+.csv-import-export-greeting {
     color: hsl(var(--text-secondary));
 }
-.starter-form {
+.csv-import-export-form {
     display: flex;
     flex-direction: column;
     gap: 1.25rem;
     max-width: 36rem;
 }
-.starter-field {
+.csv-import-export-field {
     display: flex;
     flex-direction: column;
     gap: 0.375rem;
 }
-.starter-check {
+.csv-import-export-check {
     flex-direction: row;
     align-items: flex-start;
     gap: 0.75rem;
 }
-.starter-label {
+.csv-import-export-label {
     font-size: 0.875rem;
     font-weight: 500;
     color: hsl(var(--text-primary));
 }
-.starter-input {
+.csv-import-export-input {
     border: 1px solid hsl(var(--border-subtle));
     background: hsl(var(--surface-canvas));
     color: hsl(var(--text-primary));
@@ -139,38 +139,38 @@ const hasActivity = computed(() => props.activity.length > 0);
     padding: 0.5rem 0.75rem;
     font-size: 0.875rem;
 }
-.starter-input:focus {
+.csv-import-export-input:focus {
     outline: 2px solid hsl(var(--ring));
     outline-offset: 1px;
 }
-.starter-help {
+.csv-import-export-help {
     font-size: 0.75rem;
     color: hsl(var(--text-tertiary));
 }
-.starter-error {
+.csv-import-export-error {
     font-size: 0.75rem;
     color: hsl(var(--status-danger));
 }
-.starter-heading {
+.csv-import-export-heading {
     font-size: 0.875rem;
     font-weight: 600;
     color: hsl(var(--text-primary));
     margin-bottom: 0.75rem;
 }
-.starter-list {
+.csv-import-export-list {
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
     font-size: 0.875rem;
     color: hsl(var(--text-primary));
 }
-.starter-list li {
+.csv-import-export-list li {
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
     align-items: baseline;
 }
-.starter-type {
+.csv-import-export-type {
     font-size: 0.75rem;
     padding: 0 0.375rem;
     border-radius: 0.25rem;

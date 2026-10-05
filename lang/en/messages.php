@@ -1,5 +1,5 @@
 <?php
 
 return [
-    'saved' => 'Starter settings saved.',
+    'saved' => 'CSV Import/Export settings saved.',
 ];
