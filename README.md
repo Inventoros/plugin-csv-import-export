@@ -68,6 +68,8 @@ Imports, exports and scheduled exports run on the queue, and schedules run from 
 
 There are no settings to fill in. See [docs/guide.md](docs/guide.md) for the file formats, matching rules, stock level modes, templates and scheduled exports.
 
+The plugin's pages are at `/p/csv-import-export` (mapping templates at `/p/csv-import-export/templates`, scheduled exports at `/p/csv-import-export/schedules`), and its sidebar item is **CSV Import/Export**.
+
 - **Scheduled exports by email** use the organization's email settings (**Settings > Email**), or the server's mail configuration when none is set. Files over 10 MB are not attached; the email links to the run history instead.
 - **Scheduled exports to storage** can use any disk in `config/filesystems.php` except `public` (S3, SFTP and so on, configured by the server administrator).
 - Files (uploads, working copies, exports) are kept on the private `local` disk under `plg-csv-import-export/` and deleted after 30 days by `csv-import-export:prune`, which runs daily at 03:40. Run history is kept.
@@ -88,7 +90,8 @@ Admins hold all four. The plugin permission alone is never enough: each record t
 - Inventoros 2.0.0 or newer, PHP 8.4 or newer. Tested on SQLite, MySQL 8 and PostgreSQL 16.
 - Uses the plugin SDK extensions from Inventoros core PR #250 (`register_permission()`, the shared form, table and dialog components, plugin translations). On a core without them the plugin still installs: its permissions fall back to Import Data and Export Data, and its pages use native form controls styled with the design tokens.
 - Uses these core services, never direct writes: `ApprovalService::submitStockAdjustment()` (stock adjustments and approvals), `WarehouseAccessService`, `ProductService::syncSuppliers()`, `OrganizationMailer`.
-- Translated into the 14 languages Inventoros ships.
+- Translated into the 14 languages Inventoros ships, including the sidebar item on cores that translate plugin menu items (`label_key`).
+- Routes follow the plugin route namespace: names `plg.csv-import-export.*`, pages and actions under `/p/csv-import-export/`. Version 1.0.0 used `/csv-import-export/...`, which newer cores reserve for the application; update any bookmarks after upgrading.
 
 ## FAQ
 
