@@ -4,12 +4,19 @@ All notable changes to this plugin are documented here. The format follows [Keep
 
 ## [Unreleased]
 
-## [0.1.0] - 2026-10-04
+## [1.0.0] - 2026-10-05
 
 ### Added
 
-- Settings page (greeting, low-stock logging) per organization, behind the **Manage CSV Import/Export** permission, with an **Edit Settings** fallback on cores that cannot register plugin permissions.
-- Activity log: a queued job records low-stock alerts and settings changes.
-- `csv-import-export:prune-activity` command, scheduled daily at 04:10.
-- Migrations run on activation and rolled back when the plugin is deleted; deleting also removes the plugin's permission from roles and permission sets.
-- Test suite that runs inside Inventoros on SQLite, PostgreSQL and MySQL; CI, packaging and release workflows.
+- Import and export of suppliers, customers, locations and bins, stock levels per location, and supplier price lists (product to supplier links), in CSV and XLSX.
+- Column mapping with automatic suggestions from the file's headers and example values, plus reusable mapping templates saved per organization.
+- Dry-run validation of every row before anything is written, with counts of what would be created, updated or left unchanged and a downloadable row-level error report.
+- Stock levels imported as audited stock adjustments through the core ApprovalService: counted quantities (recount) or signed changes, held for approval when the organization requires it, with warehouse access checked on every row.
+- Price lists synced through the core ProductService, keeping the supplier price history and the primary-supplier rule.
+- Background processing with live progress and a run history. Each row commits with the run's cursor, so a retried import resumes without applying a row twice.
+- Scheduled exports, daily or weekly in the organization's timezone, emailed through the organization's mail settings or written to a filesystem disk.
+- Formula-injection safety: exports neutralise risky cells in CSV and XLSX, imports never store a formula, XLSX formulas are never calculated.
+- Four permissions (import, export, manage templates, schedule exports) with Import Data and Export Data fallbacks for older cores; core record permissions still apply per entity.
+- `csv-import-export:run-schedules` (every five minutes) and `csv-import-export:prune` (daily) commands.
+- Translations in the 14 languages Inventoros ships.
+- Clean uninstall: drops only the `plg_csv_import_export_*` tables, deletes the plugin's files and removes its permissions. Imported records stay.
