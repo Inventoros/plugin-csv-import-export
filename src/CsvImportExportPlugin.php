@@ -7,11 +7,15 @@ namespace Inventoros\Plugins\CsvImportExport;
 use Illuminate\Console\Application as Artisan;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Route;
-use Inventoros\Plugins\CsvImportExport\Console\PruneActivityCommand;
-use Inventoros\Plugins\CsvImportExport\Http\Controllers\SettingsController;
-use Inventoros\Plugins\CsvImportExport\Jobs\RecordActivity;
+use Inventoros\Plugins\CsvImportExport\Console\PruneCommand;
+use Inventoros\Plugins\CsvImportExport\Console\RunSchedulesCommand;
+use Inventoros\Plugins\CsvImportExport\Http\Controllers\DownloadController;
+use Inventoros\Plugins\CsvImportExport\Http\Controllers\ExportController;
+use Inventoros\Plugins\CsvImportExport\Http\Controllers\ImportController;
+use Inventoros\Plugins\CsvImportExport\Http\Controllers\PageProps;
+use Inventoros\Plugins\CsvImportExport\Http\Controllers\ScheduleController;
+use Inventoros\Plugins\CsvImportExport\Http\Controllers\TemplateController;
 use Inventoros\Plugins\CsvImportExport\Support\Permissions;
-use Inventoros\Plugins\CsvImportExport\Support\Settings;
 
 /**
  * Everything the plugin registers with Inventoros, in one place.
@@ -40,13 +44,12 @@ final class CsvImportExportPlugin
         $this->registerRoutes();
         $this->registerPages();
         $this->registerNavigation();
-        $this->registerHooks();
         $this->registerCommands();
         $this->registerSchedule();
     }
 
     /**
-     * Server-side strings (flash messages, page titles) live in
+     * Server-side strings (flash messages, email) live in
      * lang/{locale}/messages.php and are read as __('csv-import-export::messages.key').
      */
     private function registerTranslations(): void
@@ -56,7 +59,7 @@ final class CsvImportExportPlugin
 
     /**
      * Plugin permissions, when the running Inventoros can register them.
-     * Older cores fall back to an existing core permission (see Permissions).
+     * Older cores fall back to Import Data and Export Data (see Permissions).
      */
     private function registerPermissions(): void
     {
@@ -70,29 +73,71 @@ final class CsvImportExportPlugin
     }
 
     /**
-     * Write routes. Reads are plugin pages (register_page); writes are plain
-     * Laravel routes in the `web` group, so they get the session, CSRF,
-     * two-factor and locale middleware like every core form. They live under
-     * /csv-import-export/actions so they never share a URI with a plugin page (a page
-     * whose URI is already routed, for any method, is skipped by core).
+     * Writes live under /csv-import-export/actions and file downloads under
+     * /csv-import-export/files, so they never share a URI with a page. Every
+     * route is in the `web` group (session, CSRF, two-factor, locale) behind
+     * sign-in, and each controller checks its permissions itself.
      */
     private function registerRoutes(): void
     {
-        Route::middleware(['web', 'auth'])
+        Route::middleware(['web', 'auth', 'throttle:60,1'])
             ->prefix(self::SLUG.'/actions')
             ->name(self::SLUG.'.')
             ->group(function (): void {
-                Route::put('settings', [SettingsController::class, 'update'])->name('settings.update');
+                Route::post('imports', [ImportController::class, 'upload'])->name('imports.upload');
+                Route::post('runs/{run}/check', [ImportController::class, 'check'])->whereNumber('run')->name('runs.check');
+                Route::post('runs/{run}/commit', [ImportController::class, 'commit'])->whereNumber('run')->name('runs.commit');
+                Route::delete('runs/{run}', [ImportController::class, 'discard'])->whereNumber('run')->name('runs.discard');
+                Route::post('exports', [ExportController::class, 'store'])->name('exports.store');
+                Route::post('templates', [TemplateController::class, 'store'])->name('templates.store');
+                Route::put('templates/{template}', [TemplateController::class, 'update'])->whereNumber('template')->name('templates.update');
+                Route::delete('templates/{template}', [TemplateController::class, 'destroy'])->whereNumber('template')->name('templates.destroy');
+                Route::post('schedules', [ScheduleController::class, 'store'])->name('schedules.store');
+                Route::put('schedules/{schedule}', [ScheduleController::class, 'update'])->whereNumber('schedule')->name('schedules.update');
+                Route::delete('schedules/{schedule}', [ScheduleController::class, 'destroy'])->whereNumber('schedule')->name('schedules.destroy');
+                Route::post('schedules/{schedule}/run', [ScheduleController::class, 'runNow'])->whereNumber('schedule')->name('schedules.run');
+            });
+
+        Route::middleware(['web', 'auth', 'throttle:60,1'])
+            ->prefix(self::SLUG.'/files')
+            ->name(self::SLUG.'.files.')
+            ->group(function (): void {
+                Route::get('runs/{run}/export', [DownloadController::class, 'export'])->whereNumber('run')->name('export');
+                Route::get('runs/{run}/errors', [DownloadController::class, 'errors'])->whereNumber('run')->name('errors');
+                Route::get('samples/{entity}', [DownloadController::class, 'sample'])->where('entity', '[a-z_]+')->name('sample');
             });
     }
 
     private function registerPages(): void
     {
-        register_page(self::SLUG.'.settings', 'Plugin::'.self::SLUG.'/Settings', [
-            'uri' => self::SLUG.'/settings',
+        $either = [Permissions::import(), Permissions::export()];
+
+        register_page(self::SLUG.'.index', 'Plugin::'.self::SLUG.'/Index', [
+            'uri' => self::SLUG,
             'title' => 'CSV Import/Export',
-            'permission' => Permissions::manage(),
-            'props' => fn ($request, $user) => SettingsController::pageProps($user),
+            'permission' => $either,
+            'props' => fn ($request, $user) => PageProps::index($request, $user),
+        ]);
+
+        register_page(self::SLUG.'.runs.show', 'Plugin::'.self::SLUG.'/Run', [
+            'uri' => self::SLUG.'/runs/{run}',
+            'title' => 'CSV Import/Export',
+            'permission' => $either,
+            'props' => fn ($request, $user) => PageProps::run($request, $user),
+        ]);
+
+        register_page(self::SLUG.'.templates', 'Plugin::'.self::SLUG.'/Templates', [
+            'uri' => self::SLUG.'/templates',
+            'title' => 'Mapping templates',
+            'permission' => Permissions::manageTemplates(),
+            'props' => fn ($request, $user) => PageProps::templates($user),
+        ]);
+
+        register_page(self::SLUG.'.schedules', 'Plugin::'.self::SLUG.'/Schedules', [
+            'uri' => self::SLUG.'/schedules',
+            'title' => 'Scheduled exports',
+            'permission' => Permissions::scheduleExports(),
+            'props' => fn ($request, $user) => PageProps::schedules($user),
         ]);
     }
 
@@ -100,27 +145,10 @@ final class CsvImportExportPlugin
     {
         register_menu_item([
             'label' => 'CSV Import/Export',
-            'route' => self::SLUG.'.settings',
-            'permission' => Permissions::manage(),
-            'position' => 900,
+            'route' => self::SLUG.'.index',
+            'permission' => [Permissions::import(), Permissions::export()],
+            'position' => 850,
         ]);
-    }
-
-    /**
-     * React to core events. The work itself is queued: a hook runs inside the
-     * request (or job) that fired it and must stay cheap.
-     */
-    private function registerHooks(): void
-    {
-        add_action('low_stock_alert', static function ($product): void {
-            $organizationId = (int) $product->organization_id;
-
-            if (! Settings::for($organizationId)->get('log_low_stock')) {
-                return;
-            }
-
-            RecordActivity::dispatch($organizationId, 'low_stock', (string) $product->sku);
-        });
     }
 
     private function registerCommands(): void
@@ -139,19 +167,22 @@ final class CsvImportExportPlugin
      */
     public static function commands(): array
     {
-        return [PruneActivityCommand::class];
+        return [RunSchedulesCommand::class, PruneCommand::class];
     }
 
     /**
      * Scheduled work runs from the core scheduler (cron on cPanel, the
-     * scheduler container in Docker). The Schedule is only built in console
-     * processes, so this costs nothing on web requests.
+     * scheduler container in Docker).
      */
     private function registerSchedule(): void
     {
         $define = static function (Schedule $schedule): void {
-            $schedule->command('csv-import-export:prune-activity')
-                ->dailyAt('04:10')
+            $schedule->command('csv-import-export:run-schedules')
+                ->everyFiveMinutes()
+                ->withoutOverlapping();
+
+            $schedule->command('csv-import-export:prune')
+                ->dailyAt('03:40')
                 ->withoutOverlapping();
         };
 

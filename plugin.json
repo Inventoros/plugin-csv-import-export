@@ -18,7 +18,7 @@
         "official": true,
         "tier": "free",
         "category": "Data",
-        "namespace": "Inventoros\Plugins\CsvImportExport",
+        "namespace": "Inventoros\\Plugins\\CsvImportExport",
         "table_prefix": "plg_csv_import_export_",
         "permission_prefix": "csv-import-export.",
         "route_prefix": "csv-import-export",

@@ -5,17 +5,21 @@
  *
  * Removes everything the plugin created and nothing else:
  *  - its own tables (by rolling back exactly its own migrations),
+ *  - its files (uploads, working copies, exports) on the private disk,
  *  - its permission names from roles and permission sets.
  * Core records (products, stock, orders) are never touched.
  */
 
 use App\Models\PermissionSet;
 use App\Models\Role;
+use Inventoros\Plugins\CsvImportExport\Support\Files;
 use Inventoros\Plugins\CsvImportExport\Support\Migrations;
 
 require_once dirname(__DIR__).'/bootstrap.php';
 
 Migrations::reset();
+
+Files::disk()->deleteDirectory(Files::ROOT);
 
 $prefix = 'csv-import-export.';
 $strip = static function ($model) use ($prefix): void {
