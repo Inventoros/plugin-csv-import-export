@@ -57,6 +57,45 @@ final class ManifestTest extends TestCase
         }
     }
 
+    public function test_the_icon_the_manifest_names_ships_with_the_plugin(): void
+    {
+        $manifest = $this->manifest();
+        $root = dirname(__DIR__, 2).'/';
+
+        $this->assertFileExists($root.$manifest['icon']);
+        $this->assertFileExists($root.$manifest['icon_png']);
+        $this->assertSame([512, 512], array_slice((array) getimagesize($root.$manifest['icon_png']), 0, 2));
+    }
+
+    public function test_every_locale_has_the_same_messages_as_english(): void
+    {
+        $flatten = function (array $tree, string $prefix = '') use (&$flatten): array {
+            $keys = [];
+            foreach ($tree as $key => $value) {
+                $keys = is_array($value)
+                    ? array_merge($keys, $flatten($value, $prefix.$key.'.'))
+                    : array_merge($keys, [$prefix.$key]);
+            }
+
+            return $keys;
+        };
+
+        $root = dirname(__DIR__, 2);
+        $english = $flatten(json_decode((string) file_get_contents($root.'/ui/src/locales/en.json'), true));
+        $englishServer = array_keys(require $root.'/lang/en/messages.php');
+
+        foreach (glob($root.'/ui/src/locales/*.json') as $file) {
+            $messages = json_decode((string) file_get_contents($file), true);
+            $this->assertIsArray($messages, basename($file).' is valid JSON');
+            $this->assertEqualsCanonicalizing($english, $flatten($messages), basename($file).' has the English keys');
+            $this->assertStringNotContainsString('—', (string) file_get_contents($file), basename($file).' has no em dash');
+        }
+
+        foreach (glob($root.'/lang/*/messages.php') as $file) {
+            $this->assertEqualsCanonicalizing($englishServer, array_keys(require $file), $file.' has the English keys');
+        }
+    }
+
     public function test_every_table_the_plugin_creates_carries_its_prefix(): void
     {
         foreach (glob(dirname(__DIR__, 2).'/database/migrations/*.php') as $file) {

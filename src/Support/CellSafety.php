@@ -48,10 +48,27 @@ final class CellSafety
         return array_map(self::neutralise(...), $row);
     }
 
+    /**
+     * Clean a text cell on import. A leading apostrophe in front of a risky
+     * character is the text marker an export adds, and is dropped. Values
+     * made only of digits and phone punctuation ("+1 555 0100", "-12") keep
+     * their sign: they cannot call a function. Anything else loses its risky
+     * leading characters.
+     */
     public static function sanitiseText(?string $value): ?string
     {
         if ($value === null) {
             return null;
+        }
+
+        $value = trim($value);
+
+        if (strlen($value) > 1 && $value[0] === "'" && in_array($value[1], self::RISKY, true)) {
+            $value = substr($value, 1);
+        }
+
+        if (preg_match('#^[+-][0-9 ().\-/]+$#', $value) === 1) {
+            return $value;
         }
 
         while ($value !== '' && in_array($value[0], self::RISKY, true)) {
