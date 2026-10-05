@@ -2,11 +2,13 @@
 // running Inventoros offers it (SDK apiVersion 2: plugin.i18n), else with a
 // small fallback that reads the same messages for <html lang>, then English.
 //
-// Keys are relative to the plugin: t('settings.title') resolves
-// plugins.csv-import-export.settings.title in the app's i18n.
-import en from './locales/en.json';
+// Keys are relative to the plugin: t('import.title') resolves
+// plugins.csv-import-export.import.title in the app's i18n.
+const files = import.meta.glob('./locales/*.json', { eager: true, import: 'default' });
 
-const messages = { en };
+const messages = Object.fromEntries(
+    Object.entries(files).map(([path, tree]) => [path.replace('./locales/', '').replace('.json', ''), tree]),
+);
 
 const lookup = (tree, key) =>
     key.split('.').reduce((node, part) => (node && typeof node === 'object' ? node[part] : undefined), tree);
@@ -16,7 +18,7 @@ const interpolate = (text, params = {}) =>
 
 let translate = (key, params) => {
     const locale = document.documentElement.lang || 'en';
-    const text = lookup(messages[locale], key) ?? lookup(messages.en, key) ?? key;
+    const text = lookup(messages[locale], key) ?? lookup(messages[locale.split('-')[0]], key) ?? lookup(messages.en, key) ?? key;
 
     return interpolate(text, params);
 };
@@ -29,3 +31,5 @@ export function installMessages(plugin) {
 }
 
 export const t = (key, params) => translate(key, params);
+
+export const locale = () => document.documentElement.lang || 'en';
