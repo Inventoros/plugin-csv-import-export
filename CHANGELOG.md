@@ -4,6 +4,17 @@ All notable changes to this plugin are documented here. The format follows [Keep
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-10-05
+
+### Changed
+
+- Route names are now `plg.csv-import-export.*` and every page, action and download sits under `/p/csv-import-export/` (the hub moves from `/csv-import-export` to `/p/csv-import-export`). Newer cores reserve unprefixed URIs for the application and refuse plugins that use them; update bookmarks after upgrading.
+- The sidebar item is translated in all 14 languages on cores that translate plugin menu items.
+
+### Fixed
+
+- CI installs the core's dependencies before placing the plugin in `plugins/`, so composer no longer warns about the plugin's classes.
+
 ## [1.0.0] - 2026-10-05
 
 ### Added

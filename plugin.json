@@ -1,7 +1,7 @@
 {
     "name": "CSV Import/Export",
     "description": "Import and export suppliers, customers, locations, stock levels and price lists in Inventoros with mapping templates, dry-run checks and scheduled exports.",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "author": "Inventoros",
     "author_url": "https://inventoros.com",
     "license": "AGPL-3.0-or-later",
