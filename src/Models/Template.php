@@ -8,26 +8,29 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * A line in the plugin's activity log.
+ * A saved column mapping for one entity: field name => file column header.
  *
  * @property int $id
  * @property int $organization_id
- * @property string $type
- * @property string $message
- * @property \Illuminate\Support\Carbon $created_at
+ * @property int|null $created_by
+ * @property string $entity
+ * @property string $name
+ * @property array<string, string> $mapping
+ * @property array<string, mixed>|null $options
  */
-final class Activity extends Model
+final class Template extends Model
 {
-    public const UPDATED_AT = null;
+    protected $table = 'plg_csv_import_export_templates';
 
-    protected $table = 'plg_csv_import_export_activity';
-
-    protected $fillable = ['organization_id', 'type', 'message'];
+    protected $fillable = ['organization_id', 'created_by', 'entity', 'name', 'mapping', 'options'];
 
     protected function casts(): array
     {
         return [
             'organization_id' => 'integer',
+            'created_by' => 'integer',
+            'mapping' => 'array',
+            'options' => 'array',
         ];
     }
 
