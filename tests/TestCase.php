@@ -197,7 +197,7 @@ abstract class TestCase extends InventorosTestCase
      */
     protected function upload(User $user, string $entity, string $csv, string $name = 'import.csv', array $extra = []): TestResponse
     {
-        return $this->actingAs($user)->post('/csv-import-export/actions/imports', array_merge([
+        return $this->actingAs($user)->post('/p/csv-import-export/actions/imports', array_merge([
             'entity' => $entity,
             'file' => UploadedFile::fake()->createWithContent($name, $csv),
         ], $extra));
@@ -214,7 +214,7 @@ abstract class TestCase extends InventorosTestCase
         $run = Run::query()->latest('id')->firstOrFail();
 
         $this->actingAs($user)
-            ->post("/csv-import-export/actions/runs/{$run->id}/check", [
+            ->post("/p/csv-import-export/actions/runs/{$run->id}/check", [
                 'mapping' => array_map('strval', $run->mapping ?? []),
                 'options' => $options,
             ])
@@ -233,7 +233,7 @@ abstract class TestCase extends InventorosTestCase
         $run = $this->uploadAndCheck($user, $entity, $csv, $options);
         $this->assertSame(Run::STATUS_VALIDATED, $run->status, (string) $run->message);
 
-        $this->actingAs($user)->post("/csv-import-export/actions/runs/{$run->id}/commit")->assertRedirect();
+        $this->actingAs($user)->post("/p/csv-import-export/actions/runs/{$run->id}/commit")->assertRedirect();
 
         return $run->fresh();
     }

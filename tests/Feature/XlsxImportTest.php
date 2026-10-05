@@ -40,7 +40,7 @@ final class XlsxImportTest extends TestCase
             $sheet->setCellValue('A4', 'S3');
         });
 
-        $this->actingAs($this->admin)->post('/csv-import-export/actions/imports', [
+        $this->actingAs($this->admin)->post('/p/csv-import-export/actions/imports', [
             'entity' => 'suppliers',
             'file' => UploadedFile::fake()->createWithContent('suppliers.xlsx', $content),
         ])->assertSessionHasNoErrors()->assertRedirect();
@@ -49,8 +49,8 @@ final class XlsxImportTest extends TestCase
         $this->assertSame('xlsx', $run->format);
         $this->assertSame(['code', 'name', 'lead'], $run->headers);
 
-        $this->actingAs($this->admin)->post("/csv-import-export/actions/runs/{$run->id}/check", ['mapping' => ['code' => '0', 'name' => '1']]);
-        $this->actingAs($this->admin)->post("/csv-import-export/actions/runs/{$run->id}/commit");
+        $this->actingAs($this->admin)->post("/p/csv-import-export/actions/runs/{$run->id}/check", ['mapping' => ['code' => '0', 'name' => '1']]);
+        $this->actingAs($this->admin)->post("/p/csv-import-export/actions/runs/{$run->id}/commit");
 
         $run->refresh();
         $this->assertSame(Run::STATUS_COMPLETED, $run->status, (string) $run->message);
@@ -68,12 +68,12 @@ final class XlsxImportTest extends TestCase
             $sheet->setCellValue('B2', '=WEBSERVICE("http://127.0.0.1:9/leak")');
         }, false);
 
-        $this->actingAs($this->admin)->post('/csv-import-export/actions/imports', [
+        $this->actingAs($this->admin)->post('/p/csv-import-export/actions/imports', [
             'entity' => 'suppliers',
             'file' => UploadedFile::fake()->createWithContent('suppliers.xlsx', $content),
         ])->assertRedirect();
         $run = Run::query()->latest('id')->firstOrFail();
-        $this->actingAs($this->admin)->post("/csv-import-export/actions/runs/{$run->id}/check", ['mapping' => ['code' => '0', 'name' => '1']]);
+        $this->actingAs($this->admin)->post("/p/csv-import-export/actions/runs/{$run->id}/check", ['mapping' => ['code' => '0', 'name' => '1']]);
 
         $run->refresh();
         $this->assertSame(1, $run->error_count, 'the name is blank, so the new supplier is refused');
@@ -82,7 +82,7 @@ final class XlsxImportTest extends TestCase
 
     public function test_a_csv_renamed_to_xlsx_is_still_read_as_csv(): void
     {
-        $this->actingAs($this->admin)->post('/csv-import-export/actions/imports', [
+        $this->actingAs($this->admin)->post('/p/csv-import-export/actions/imports', [
             'entity' => 'suppliers',
             'file' => UploadedFile::fake()->createWithContent('renamed.xlsx',"code,name\nS1,Northwind\n"),
         ])->assertRedirect();

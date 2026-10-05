@@ -17,7 +17,7 @@ final class TemplatesTest extends TestCase
         $this->upload($this->admin, 'suppliers', $file)->assertRedirect();
         $run = Run::query()->latest('id')->firstOrFail();
 
-        $this->actingAs($this->admin)->post("/csv-import-export/actions/runs/{$run->id}/check", [
+        $this->actingAs($this->admin)->post("/p/csv-import-export/actions/runs/{$run->id}/check", [
             'mapping' => ['code' => '0', 'name' => '1', 'email' => '2'],
             'options' => ['mode' => 'update_only'],
             'template_name' => 'Northwind feed',
@@ -39,7 +39,7 @@ final class TemplatesTest extends TestCase
 
     public function test_templates_are_managed_on_their_page(): void
     {
-        $this->actingAs($this->admin)->post('/csv-import-export/actions/templates', [
+        $this->actingAs($this->admin)->post('/p/csv-import-export/actions/templates', [
             'entity' => 'customers',
             'name' => 'CRM export',
             'mapping' => ['code' => 'Account', 'name' => 'Full name', 'unknown' => 'x', 'email' => ''],
@@ -48,20 +48,20 @@ final class TemplatesTest extends TestCase
         $template = Template::query()->firstOrFail();
         $this->assertSame(['code' => 'Account', 'name' => 'Full name'], $template->mapping);
 
-        $this->actingAs($this->admin)->post('/csv-import-export/actions/templates', [
+        $this->actingAs($this->admin)->post('/p/csv-import-export/actions/templates', [
             'entity' => 'customers', 'name' => 'CRM export', 'mapping' => ['code' => 'A'],
         ])->assertSessionHasErrors('name');
 
-        $this->actingAs($this->admin)->put("/csv-import-export/actions/templates/{$template->id}", [
+        $this->actingAs($this->admin)->put("/p/csv-import-export/actions/templates/{$template->id}", [
             'name' => 'CRM v2', 'mapping' => ['code' => 'Account ID'],
         ])->assertSessionHasNoErrors();
         $this->assertSame('CRM v2', $template->fresh()->name);
 
-        $this->actingAs($this->admin)->get('/csv-import-export/templates')
+        $this->actingAs($this->admin)->get('/p/csv-import-export/templates')
             ->assertOk()
             ->assertInertia(fn ($page) => $page->component('Plugin::csv-import-export/Templates')->has('templates', 1));
 
-        $this->actingAs($this->admin)->delete("/csv-import-export/actions/templates/{$template->id}")->assertSessionHasNoErrors();
+        $this->actingAs($this->admin)->delete("/p/csv-import-export/actions/templates/{$template->id}")->assertSessionHasNoErrors();
         $this->assertSame(0, Template::query()->count());
     }
 
@@ -70,14 +70,14 @@ final class TemplatesTest extends TestCase
         $other = $this->makeOrganization('Other');
         $theirs = Template::query()->create(['organization_id' => $other->id, 'entity' => 'suppliers', 'name' => 'Theirs', 'mapping' => ['code' => 'c']]);
 
-        $this->actingAs($this->admin)->get('/csv-import-export/templates')
+        $this->actingAs($this->admin)->get('/p/csv-import-export/templates')
             ->assertInertia(fn ($page) => $page->has('templates', 0));
-        $this->actingAs($this->admin)->put("/csv-import-export/actions/templates/{$theirs->id}", ['name' => 'Mine', 'mapping' => ['code' => 'c']])->assertNotFound();
-        $this->actingAs($this->admin)->delete("/csv-import-export/actions/templates/{$theirs->id}")->assertNotFound();
+        $this->actingAs($this->admin)->put("/p/csv-import-export/actions/templates/{$theirs->id}", ['name' => 'Mine', 'mapping' => ['code' => 'c']])->assertNotFound();
+        $this->actingAs($this->admin)->delete("/p/csv-import-export/actions/templates/{$theirs->id}")->assertNotFound();
 
         $this->grantToMembers(Permissions::IMPORT);
-        $this->actingAs($this->member)->get('/csv-import-export/templates')->assertForbidden();
-        $this->actingAs($this->member)->post('/csv-import-export/actions/templates', ['entity' => 'suppliers', 'name' => 'X', 'mapping' => ['code' => 'c']])->assertForbidden();
+        $this->actingAs($this->member)->get('/p/csv-import-export/templates')->assertForbidden();
+        $this->actingAs($this->member)->post('/p/csv-import-export/actions/templates', ['entity' => 'suppliers', 'name' => 'X', 'mapping' => ['code' => 'c']])->assertForbidden();
 
         // Applying another organization's template on upload is ignored.
         $this->grantToMembers('create_suppliers');

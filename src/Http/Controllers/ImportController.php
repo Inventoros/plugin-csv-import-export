@@ -91,7 +91,7 @@ final class ImportController extends Controller
             'options' => $options,
         ]);
 
-        return redirect()->route('csv-import-export.runs.show', ['run' => $run->id]);
+        return redirect()->route('plg.csv-import-export.runs.show', ['run' => $run->id]);
     }
 
     /**
@@ -148,7 +148,7 @@ final class ImportController extends Controller
 
         ValidateImport::dispatch($model->id);
 
-        return redirect()->route('csv-import-export.runs.show', ['run' => $model->id]);
+        return redirect()->route('plg.csv-import-export.runs.show', ['run' => $model->id]);
     }
 
     /**
@@ -173,7 +173,7 @@ final class ImportController extends Controller
 
         ProcessImport::dispatch($model->id);
 
-        return redirect()->route('csv-import-export.runs.show', ['run' => $model->id])
+        return redirect()->route('plg.csv-import-export.runs.show', ['run' => $model->id])
             ->with('success', __('csv-import-export::messages.import_queued'));
     }
 
@@ -196,7 +196,7 @@ final class ImportController extends Controller
         RunError::query()->where('run_id', $model->id)->delete();
         $model->delete();
 
-        return redirect()->route('csv-import-export.index')->with('success', __('csv-import-export::messages.discarded'));
+        return redirect()->route('plg.csv-import-export.index')->with('success', __('csv-import-export::messages.discarded'));
     }
 
     /**

@@ -128,7 +128,7 @@ final class StockLevelsImportTest extends TestCase
         // A sale between the check and the import.
         StockAdjustment::adjust($widget, -5, 'sale', locationId: $a1->id);
 
-        $this->actingAs($this->admin)->post("/csv-import-export/actions/runs/{$run->id}/commit");
+        $this->actingAs($this->admin)->post("/p/csv-import-export/actions/runs/{$run->id}/commit");
 
         $this->assertSame(40, $widget->fresh()->stock, 'the count wins, measured against current stock');
         $this->assertSame(-5, (int) StockAdjustment::query()->where('product_id', $widget->id)->where('type', 'recount')->value('adjustment_quantity'));

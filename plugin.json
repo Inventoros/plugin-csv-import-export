@@ -21,7 +21,8 @@
         "namespace": "Inventoros\\Plugins\\CsvImportExport",
         "table_prefix": "plg_csv_import_export_",
         "permission_prefix": "csv-import-export.",
-        "route_prefix": "csv-import-export",
+        "route_name_prefix": "plg.csv-import-export.",
+        "uri_prefix": "p/csv-import-export",
         "depends": [],
         "integrates_with": [],
         "kit_version": null

@@ -124,7 +124,7 @@ final class ScheduleRunner
             $small ? Files::exportName($run) : null,
             $small ? (string) file_get_contents($path) : null,
             $run->format === 'xlsx' ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' : 'text/csv',
-            route('csv-import-export.runs.show', ['run' => $run->id]),
+            route('plg.csv-import-export.runs.show', ['run' => $run->id]),
         );
 
         $mailer = class_exists(OrganizationMailer::class) ? OrganizationMailer::for($schedule->organization_id) : null;

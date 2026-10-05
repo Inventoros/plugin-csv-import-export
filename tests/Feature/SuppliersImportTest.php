@@ -157,7 +157,7 @@ final class SuppliersImportTest extends TestCase
         $run = Run::query()->latest('id')->firstOrFail();
 
         $this->actingAs($this->admin)
-            ->post("/csv-import-export/actions/runs/{$run->id}/check", ['mapping' => ['phone' => '0']])
+            ->post("/p/csv-import-export/actions/runs/{$run->id}/check", ['mapping' => ['phone' => '0']])
             ->assertSessionHasErrors('mapping');
 
         $this->assertSame(Run::STATUS_UPLOADED, $run->fresh()->status);

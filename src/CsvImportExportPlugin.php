@@ -29,6 +29,16 @@ final class CsvImportExportPlugin
     public const SLUG = 'csv-import-export';
 
     /**
+     * Prefix of every route name the plugin registers (core never uses plg.*).
+     */
+    public const ROUTE = 'plg.'.self::SLUG.'.';
+
+    /**
+     * URI of the plugin's pages and web routes (core never uses /p/).
+     */
+    public const URI = 'p/'.self::SLUG;
+
+    /**
      * @param  array<string, mixed>  $manifest
      */
     public function __construct(
@@ -73,16 +83,16 @@ final class CsvImportExportPlugin
     }
 
     /**
-     * Writes live under /csv-import-export/actions and file downloads under
-     * /csv-import-export/files, so they never share a URI with a page. Every
+     * Writes live under /p/csv-import-export/actions and file downloads under
+     * /p/csv-import-export/files, so they never share a URI with a page. Every
      * route is in the `web` group (session, CSRF, two-factor, locale) behind
      * sign-in, and each controller checks its permissions itself.
      */
     private function registerRoutes(): void
     {
         Route::middleware(['web', 'auth', 'throttle:60,1'])
-            ->prefix(self::SLUG.'/actions')
-            ->name(self::SLUG.'.')
+            ->prefix(self::URI.'/actions')
+            ->name(self::ROUTE)
             ->group(function (): void {
                 Route::post('imports', [ImportController::class, 'upload'])->name('imports.upload');
                 Route::post('runs/{run}/check', [ImportController::class, 'check'])->whereNumber('run')->name('runs.check');
@@ -99,8 +109,8 @@ final class CsvImportExportPlugin
             });
 
         Route::middleware(['web', 'auth', 'throttle:60,1'])
-            ->prefix(self::SLUG.'/files')
-            ->name(self::SLUG.'.files.')
+            ->prefix(self::URI.'/files')
+            ->name(self::ROUTE.'files.')
             ->group(function (): void {
                 Route::get('runs/{run}/export', [DownloadController::class, 'export'])->whereNumber('run')->name('export');
                 Route::get('runs/{run}/errors', [DownloadController::class, 'errors'])->whereNumber('run')->name('errors');
@@ -112,29 +122,29 @@ final class CsvImportExportPlugin
     {
         $either = [Permissions::import(), Permissions::export()];
 
-        register_page(self::SLUG.'.index', 'Plugin::'.self::SLUG.'/Index', [
-            'uri' => self::SLUG,
+        register_page(self::ROUTE.'index', 'Plugin::'.self::SLUG.'/Index', [
+            'uri' => self::URI,
             'title' => 'CSV Import/Export',
             'permission' => $either,
             'props' => fn ($request, $user) => PageProps::index($request, $user),
         ]);
 
-        register_page(self::SLUG.'.runs.show', 'Plugin::'.self::SLUG.'/Run', [
-            'uri' => self::SLUG.'/runs/{run}',
+        register_page(self::ROUTE.'runs.show', 'Plugin::'.self::SLUG.'/Run', [
+            'uri' => self::URI.'/runs/{run}',
             'title' => 'CSV Import/Export',
             'permission' => $either,
             'props' => fn ($request, $user) => PageProps::run($request, $user),
         ]);
 
-        register_page(self::SLUG.'.templates', 'Plugin::'.self::SLUG.'/Templates', [
-            'uri' => self::SLUG.'/templates',
+        register_page(self::ROUTE.'templates', 'Plugin::'.self::SLUG.'/Templates', [
+            'uri' => self::URI.'/templates',
             'title' => 'Mapping templates',
             'permission' => Permissions::manageTemplates(),
             'props' => fn ($request, $user) => PageProps::templates($user),
         ]);
 
-        register_page(self::SLUG.'.schedules', 'Plugin::'.self::SLUG.'/Schedules', [
-            'uri' => self::SLUG.'/schedules',
+        register_page(self::ROUTE.'schedules', 'Plugin::'.self::SLUG.'/Schedules', [
+            'uri' => self::URI.'/schedules',
             'title' => 'Scheduled exports',
             'permission' => Permissions::scheduleExports(),
             'props' => fn ($request, $user) => PageProps::schedules($user),
@@ -145,7 +155,7 @@ final class CsvImportExportPlugin
     {
         register_menu_item([
             'label' => 'CSV Import/Export',
-            'route' => self::SLUG.'.index',
+            'route' => self::ROUTE.'index',
             'permission' => [Permissions::import(), Permissions::export()],
             'position' => 850,
         ]);

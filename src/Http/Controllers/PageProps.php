@@ -65,12 +65,12 @@ final class PageProps
                 'scheduleExports' => Permissions::allows($user, Permissions::SCHEDULE_EXPORTS),
             ],
             'urls' => [
-                'upload' => route('csv-import-export.imports.upload'),
-                'export' => route('csv-import-export.exports.store'),
-                'templates' => Route::has('csv-import-export.templates') ? route('csv-import-export.templates') : null,
-                'schedules' => Route::has('csv-import-export.schedules') ? route('csv-import-export.schedules') : null,
-                'sample' => route('csv-import-export.files.sample', ['entity' => '__entity__']),
-                'run' => route('csv-import-export.runs.show', ['run' => '__run__']),
+                'upload' => route('plg.csv-import-export.imports.upload'),
+                'export' => route('plg.csv-import-export.exports.store'),
+                'templates' => Route::has('plg.csv-import-export.templates') ? route('plg.csv-import-export.templates') : null,
+                'schedules' => Route::has('plg.csv-import-export.schedules') ? route('plg.csv-import-export.schedules') : null,
+                'sample' => route('plg.csv-import-export.files.sample', ['entity' => '__entity__']),
+                'run' => route('plg.csv-import-export.runs.show', ['run' => '__run__']),
                 'coreImportExport' => Route::has('import-export.index') && $user->hasAnyPermission(['import_data', 'export_data'])
                     ? route('import-export.index')
                     : null,
@@ -113,12 +113,12 @@ final class PageProps
                 'saveTemplate' => Permissions::allows($user, Permissions::MANAGE_TEMPLATES),
             ],
             'urls' => [
-                'index' => route('csv-import-export.index'),
-                'check' => route('csv-import-export.runs.check', ['run' => $run->id]),
-                'commit' => route('csv-import-export.runs.commit', ['run' => $run->id]),
-                'discard' => route('csv-import-export.runs.discard', ['run' => $run->id]),
-                'errors' => route('csv-import-export.files.errors', ['run' => $run->id]),
-                'download' => route('csv-import-export.files.export', ['run' => $run->id]),
+                'index' => route('plg.csv-import-export.index'),
+                'check' => route('plg.csv-import-export.runs.check', ['run' => $run->id]),
+                'commit' => route('plg.csv-import-export.runs.commit', ['run' => $run->id]),
+                'discard' => route('plg.csv-import-export.runs.discard', ['run' => $run->id]),
+                'errors' => route('plg.csv-import-export.files.errors', ['run' => $run->id]),
+                'download' => route('plg.csv-import-export.files.export', ['run' => $run->id]),
             ],
         ];
 
@@ -193,10 +193,10 @@ final class PageProps
                 ->all(),
             'entities' => Registry::describe($user, true, false),
             'urls' => [
-                'index' => route('csv-import-export.index'),
-                'store' => route('csv-import-export.templates.store'),
-                'update' => route('csv-import-export.templates.update', ['template' => '__id__']),
-                'destroy' => route('csv-import-export.templates.destroy', ['template' => '__id__']),
+                'index' => route('plg.csv-import-export.index'),
+                'store' => route('plg.csv-import-export.templates.store'),
+                'update' => route('plg.csv-import-export.templates.update', ['template' => '__id__']),
+                'destroy' => route('plg.csv-import-export.templates.destroy', ['template' => '__id__']),
             ],
         ];
     }
@@ -240,11 +240,11 @@ final class PageProps
             'defaultPath' => ScheduleRunner::DEFAULT_PATH,
             'timezone' => (string) (Organization::query()->whereKey($organizationId)->value('timezone') ?: 'UTC'),
             'urls' => [
-                'index' => route('csv-import-export.index'),
-                'store' => route('csv-import-export.schedules.store'),
-                'update' => route('csv-import-export.schedules.update', ['schedule' => '__id__']),
-                'destroy' => route('csv-import-export.schedules.destroy', ['schedule' => '__id__']),
-                'run' => route('csv-import-export.schedules.run', ['schedule' => '__id__']),
+                'index' => route('plg.csv-import-export.index'),
+                'store' => route('plg.csv-import-export.schedules.store'),
+                'update' => route('plg.csv-import-export.schedules.update', ['schedule' => '__id__']),
+                'destroy' => route('plg.csv-import-export.schedules.destroy', ['schedule' => '__id__']),
+                'run' => route('plg.csv-import-export.schedules.run', ['schedule' => '__id__']),
             ],
         ];
     }

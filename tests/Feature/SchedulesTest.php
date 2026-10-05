@@ -43,7 +43,7 @@ final class SchedulesTest extends TestCase
         $this->organization->forceFill(['timezone' => 'America/Toronto'])->save();
         $this->travelTo(CarbonImmutable::parse('2026-10-05 12:00:00', 'UTC'));
 
-        $this->actingAs($this->admin)->post('/csv-import-export/actions/schedules', $this->payload())->assertSessionHasNoErrors();
+        $this->actingAs($this->admin)->post('/p/csv-import-export/actions/schedules', $this->payload())->assertSessionHasNoErrors();
 
         $schedule = Schedule::query()->firstOrFail();
         $this->assertSame(['buyer@example.com', 'boss@example.com'], $schedule->recipients);
@@ -56,7 +56,7 @@ final class SchedulesTest extends TestCase
 
     public function test_bad_destinations_are_refused(): void
     {
-        $post = fn (array $overrides) => $this->actingAs($this->admin)->post('/csv-import-export/actions/schedules', $this->payload($overrides));
+        $post = fn (array $overrides) => $this->actingAs($this->admin)->post('/p/csv-import-export/actions/schedules', $this->payload($overrides));
 
         $post(['recipients' => 'not-an-email'])->assertSessionHasErrors('recipients.0');
         $post(['recipients' => implode(',', array_map(fn ($i) => "u{$i}@example.com", range(1, 11)))])->assertSessionHasErrors('recipients');
@@ -72,7 +72,7 @@ final class SchedulesTest extends TestCase
     public function test_due_schedules_are_claimed_once_even_when_the_scheduler_overlaps(): void
     {
         Queue::fake();
-        $this->actingAs($this->admin)->post('/csv-import-export/actions/schedules', $this->payload());
+        $this->actingAs($this->admin)->post('/p/csv-import-export/actions/schedules', $this->payload());
         $schedule = Schedule::query()->firstOrFail();
         $schedule->forceFill(['next_run_at' => now()->subMinute()])->save();
 
@@ -88,7 +88,7 @@ final class SchedulesTest extends TestCase
     {
         Mail::fake();
         SupplierFactory::new()->count(2)->create(['organization_id' => $this->organization->id]);
-        $this->actingAs($this->admin)->post('/csv-import-export/actions/schedules', $this->payload());
+        $this->actingAs($this->admin)->post('/p/csv-import-export/actions/schedules', $this->payload());
         $schedule = Schedule::query()->firstOrFail();
 
         $this->assertSame('sent', app(ScheduleRunner::class)->deliver($schedule));
@@ -109,7 +109,7 @@ final class SchedulesTest extends TestCase
         Storage::fake('exports');
         SupplierFactory::new()->create(['organization_id' => $this->organization->id]);
 
-        $this->actingAs($this->admin)->post('/csv-import-export/actions/schedules', $this->payload([
+        $this->actingAs($this->admin)->post('/p/csv-import-export/actions/schedules', $this->payload([
             'destination' => 'storage', 'disk' => 'exports', 'path' => 'feeds/{entity}-{date}.{format}', 'recipients' => null,
         ]))->assertSessionHasNoErrors();
 
@@ -124,7 +124,7 @@ final class SchedulesTest extends TestCase
         Mail::fake();
         $this->grantToMembers(Permissions::SCHEDULE_EXPORTS);
         $this->grantToMembers('view_suppliers');
-        $this->actingAs($this->member)->post('/csv-import-export/actions/schedules', $this->payload())->assertSessionHasNoErrors();
+        $this->actingAs($this->member)->post('/p/csv-import-export/actions/schedules', $this->payload())->assertSessionHasNoErrors();
         $schedule = Schedule::query()->firstOrFail();
 
         $role = \App\Models\Role::where('slug', 'system-member')->firstOrFail();
@@ -139,16 +139,16 @@ final class SchedulesTest extends TestCase
     {
         $other = $this->makeOrganization('Other');
         $otherAdmin = $this->makeUser($other, 'admin');
-        $this->actingAs($this->admin)->post('/csv-import-export/actions/schedules', $this->payload());
+        $this->actingAs($this->admin)->post('/p/csv-import-export/actions/schedules', $this->payload());
         $schedule = Schedule::query()->firstOrFail();
 
-        $this->actingAs($otherAdmin)->put("/csv-import-export/actions/schedules/{$schedule->id}", $this->payload(['name' => 'Hijack']))->assertNotFound();
-        $this->actingAs($otherAdmin)->post("/csv-import-export/actions/schedules/{$schedule->id}/run")->assertNotFound();
-        $this->actingAs($otherAdmin)->get('/csv-import-export/schedules')->assertInertia(fn ($page) => $page->has('schedules', 0));
+        $this->actingAs($otherAdmin)->put("/p/csv-import-export/actions/schedules/{$schedule->id}", $this->payload(['name' => 'Hijack']))->assertNotFound();
+        $this->actingAs($otherAdmin)->post("/p/csv-import-export/actions/schedules/{$schedule->id}/run")->assertNotFound();
+        $this->actingAs($otherAdmin)->get('/p/csv-import-export/schedules')->assertInertia(fn ($page) => $page->has('schedules', 0));
 
         $this->grantToMembers(Permissions::EXPORT);
-        $this->actingAs($this->member)->get('/csv-import-export/schedules')->assertForbidden();
-        $this->actingAs($this->member)->post('/csv-import-export/actions/schedules', $this->payload())->assertForbidden();
+        $this->actingAs($this->member)->get('/p/csv-import-export/schedules')->assertForbidden();
+        $this->actingAs($this->member)->post('/p/csv-import-export/actions/schedules', $this->payload())->assertForbidden();
     }
 
     public function test_the_scheduler_runs_the_plugin_commands(): void
@@ -164,7 +164,7 @@ final class SchedulesTest extends TestCase
     public function test_prune_deletes_old_files_and_keeps_the_history(): void
     {
         SupplierFactory::new()->create(['organization_id' => $this->organization->id]);
-        $this->actingAs($this->admin)->post('/csv-import-export/actions/exports', ['entity' => 'suppliers', 'format' => 'csv']);
+        $this->actingAs($this->admin)->post('/p/csv-import-export/actions/exports', ['entity' => 'suppliers', 'format' => 'csv']);
         $export = Run::query()->latest('id')->firstOrFail();
         $this->upload($this->admin, 'suppliers', $this->csv([['code', 'name'], ['S1', 'N']]));
         $upload = Run::query()->latest('id')->firstOrFail();

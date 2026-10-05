@@ -40,6 +40,6 @@ final class ExportController extends Controller
 
         RunExport::dispatch($run->id);
 
-        return redirect()->route('csv-import-export.runs.show', ['run' => $run->id]);
+        return redirect()->route('plg.csv-import-export.runs.show', ['run' => $run->id]);
     }
 }

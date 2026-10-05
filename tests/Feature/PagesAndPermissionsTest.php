@@ -27,7 +27,7 @@ final class PagesAndPermissionsTest extends TestCase
     public function test_an_admin_sees_the_hub_with_every_entity_available(): void
     {
         $this->actingAs($this->admin)
-            ->get('/csv-import-export')
+            ->get('/p/csv-import-export')
             ->assertOk()
             ->assertInertia(fn ($page) => $page
                 ->component('Plugin::csv-import-export/Index')
@@ -37,22 +37,22 @@ final class PagesAndPermissionsTest extends TestCase
                 ->where('entities.3.key', 'stock_levels')
                 ->where('can.import', true)
                 ->where('can.scheduleExports', true)
-                ->where('urls.upload', route('csv-import-export.imports.upload')));
+                ->where('urls.upload', route('plg.csv-import-export.imports.upload')));
     }
 
     public function test_guests_are_sent_to_sign_in_everywhere(): void
     {
-        foreach (['/csv-import-export', '/csv-import-export/templates', '/csv-import-export/schedules', '/csv-import-export/runs/1', '/csv-import-export/files/samples/suppliers'] as $uri) {
+        foreach (['/p/csv-import-export', '/p/csv-import-export/templates', '/p/csv-import-export/schedules', '/p/csv-import-export/runs/1', '/p/csv-import-export/files/samples/suppliers'] as $uri) {
             $this->get($uri)->assertRedirect(route('login'));
         }
-        $this->post('/csv-import-export/actions/exports', ['entity' => 'suppliers', 'format' => 'csv'])->assertRedirect(route('login'));
+        $this->post('/p/csv-import-export/actions/exports', ['entity' => 'suppliers', 'format' => 'csv'])->assertRedirect(route('login'));
     }
 
     public function test_a_member_without_plugin_permissions_is_refused(): void
     {
-        $this->actingAs($this->member)->get('/csv-import-export')->assertForbidden();
+        $this->actingAs($this->member)->get('/p/csv-import-export')->assertForbidden();
         $this->upload($this->member, 'suppliers', $this->csv([['code', 'name'], ['S', 'N']]))->assertForbidden();
-        $this->actingAs($this->member)->post('/csv-import-export/actions/exports', ['entity' => 'suppliers', 'format' => 'csv'])->assertForbidden();
+        $this->actingAs($this->member)->post('/p/csv-import-export/actions/exports', ['entity' => 'suppliers', 'format' => 'csv'])->assertForbidden();
     }
 
     public function test_the_plugin_permission_alone_does_not_open_records_core_hides(): void
@@ -60,17 +60,17 @@ final class PagesAndPermissionsTest extends TestCase
         $this->grantToMembers(Permissions::IMPORT);
         $this->grantToMembers(Permissions::EXPORT);
 
-        $this->actingAs($this->member)->get('/csv-import-export')
+        $this->actingAs($this->member)->get('/p/csv-import-export')
             ->assertOk()
             ->assertInertia(fn ($page) => $page
                 ->where('entities.0.canImport', false)
                 ->where('entities.0.canExport', false));
 
         $this->upload($this->member, 'suppliers', $this->csv([['code', 'name'], ['S', 'N']]))->assertForbidden();
-        $this->actingAs($this->member)->post('/csv-import-export/actions/exports', ['entity' => 'customers', 'format' => 'csv'])->assertForbidden();
+        $this->actingAs($this->member)->post('/p/csv-import-export/actions/exports', ['entity' => 'customers', 'format' => 'csv'])->assertForbidden();
 
         $this->grantToMembers('view_suppliers');
-        $this->actingAs($this->member)->post('/csv-import-export/actions/exports', ['entity' => 'suppliers', 'format' => 'csv'])->assertRedirect();
+        $this->actingAs($this->member)->post('/p/csv-import-export/actions/exports', ['entity' => 'suppliers', 'format' => 'csv'])->assertRedirect();
     }
 
     public function test_the_menu_item_is_shared_only_with_users_who_may_open_the_page(): void
@@ -91,7 +91,7 @@ final class PagesAndPermissionsTest extends TestCase
         $this->upload($this->admin, 'suppliers', $this->csv([['Code', 'Name'], ['S1', 'Northwind'], ['S2', 'Globex']]))->assertRedirect();
         $run = Run::query()->latest('id')->firstOrFail();
 
-        $this->actingAs($this->admin)->get("/csv-import-export/runs/{$run->id}")
+        $this->actingAs($this->admin)->get("/p/csv-import-export/runs/{$run->id}")
             ->assertOk()
             ->assertInertia(fn ($page) => $page
                 ->component('Plugin::csv-import-export/Run')
@@ -101,9 +101,9 @@ final class PagesAndPermissionsTest extends TestCase
                 ->where('can.check', true)
                 ->where('can.commit', false));
 
-        $this->actingAs($this->admin)->post("/csv-import-export/actions/runs/{$run->id}/check", ['mapping' => ['code' => '0', 'name' => '1']]);
+        $this->actingAs($this->admin)->post("/p/csv-import-export/actions/runs/{$run->id}/check", ['mapping' => ['code' => '0', 'name' => '1']]);
 
-        $this->actingAs($this->admin)->get("/csv-import-export/runs/{$run->id}")
+        $this->actingAs($this->admin)->get("/p/csv-import-export/runs/{$run->id}")
             ->assertInertia(fn ($page) => $page
                 ->where('run.status', 'validated')
                 ->where('run.counts.created', 2)
@@ -117,13 +117,13 @@ final class PagesAndPermissionsTest extends TestCase
         $this->upload($otherAdmin, 'suppliers', $this->csv([['code', 'name'], ['S1', 'Theirs']]));
         $theirs = Run::query()->latest('id')->firstOrFail();
 
-        $this->actingAs($this->admin)->get("/csv-import-export/runs/{$theirs->id}")->assertNotFound();
-        $this->actingAs($this->admin)->post("/csv-import-export/actions/runs/{$theirs->id}/check", ['mapping' => ['code' => '0', 'name' => '1']])->assertNotFound();
-        $this->actingAs($this->admin)->post("/csv-import-export/actions/runs/{$theirs->id}/commit")->assertNotFound();
-        $this->actingAs($this->admin)->delete("/csv-import-export/actions/runs/{$theirs->id}")->assertNotFound();
-        $this->actingAs($this->admin)->get("/csv-import-export/files/runs/{$theirs->id}/errors")->assertNotFound();
+        $this->actingAs($this->admin)->get("/p/csv-import-export/runs/{$theirs->id}")->assertNotFound();
+        $this->actingAs($this->admin)->post("/p/csv-import-export/actions/runs/{$theirs->id}/check", ['mapping' => ['code' => '0', 'name' => '1']])->assertNotFound();
+        $this->actingAs($this->admin)->post("/p/csv-import-export/actions/runs/{$theirs->id}/commit")->assertNotFound();
+        $this->actingAs($this->admin)->delete("/p/csv-import-export/actions/runs/{$theirs->id}")->assertNotFound();
+        $this->actingAs($this->admin)->get("/p/csv-import-export/files/runs/{$theirs->id}/errors")->assertNotFound();
 
-        $this->actingAs($this->admin)->get('/csv-import-export')
+        $this->actingAs($this->admin)->get('/p/csv-import-export')
             ->assertInertia(fn ($page) => $page->has('runs', 0));
     }
 
@@ -141,13 +141,13 @@ final class PagesAndPermissionsTest extends TestCase
     public function test_the_history_hides_runs_the_viewer_may_not_see(): void
     {
         SupplierFactory::new()->create(['organization_id' => $this->organization->id]);
-        $this->actingAs($this->admin)->post('/csv-import-export/actions/exports', ['entity' => 'suppliers', 'format' => 'csv']);
-        $this->actingAs($this->admin)->post('/csv-import-export/actions/exports', ['entity' => 'customers', 'format' => 'csv']);
+        $this->actingAs($this->admin)->post('/p/csv-import-export/actions/exports', ['entity' => 'suppliers', 'format' => 'csv']);
+        $this->actingAs($this->admin)->post('/p/csv-import-export/actions/exports', ['entity' => 'customers', 'format' => 'csv']);
 
         $this->grantToMembers(Permissions::EXPORT);
         $this->grantToMembers('view_customers');
 
-        $this->actingAs($this->member)->get('/csv-import-export')
+        $this->actingAs($this->member)->get('/p/csv-import-export')
             ->assertInertia(fn ($page) => $page->has('runs', 1)->where('runs.0.entity', 'customers'));
     }
 
@@ -157,7 +157,7 @@ final class PagesAndPermissionsTest extends TestCase
         $run = Run::query()->latest('id')->firstOrFail();
         $path = (string) $run->file_path;
 
-        $this->actingAs($this->admin)->delete("/csv-import-export/actions/runs/{$run->id}")->assertRedirect(route('csv-import-export.index'));
+        $this->actingAs($this->admin)->delete("/p/csv-import-export/actions/runs/{$run->id}")->assertRedirect(route('plg.csv-import-export.index'));
 
         $this->assertNull(Run::query()->find($run->id));
         $this->assertFalse(\Inventoros\Plugins\CsvImportExport\Support\Files::disk()->exists($path));

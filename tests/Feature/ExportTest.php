@@ -19,7 +19,7 @@ final class ExportTest extends TestCase
     private function export(string $entity, string $format = 'csv', $user = null): Run
     {
         $this->actingAs($user ?? $this->admin)
-            ->post('/csv-import-export/actions/exports', ['entity' => $entity, 'format' => $format])
+            ->post('/p/csv-import-export/actions/exports', ['entity' => $entity, 'format' => $format])
             ->assertRedirect();
 
         return Run::query()->latest('id')->firstOrFail();
@@ -109,8 +109,8 @@ final class ExportTest extends TestCase
         // The admin's full export stays out of the restricted member's reach.
         $full = $this->export('stock_levels');
         $this->assertCount(3, $this->rows($full));
-        $this->actingAs($this->member)->get("/csv-import-export/files/runs/{$full->id}/export")->assertForbidden();
-        $this->actingAs($this->member)->get("/csv-import-export/files/runs/{$mineOnly->id}/export")->assertOk();
+        $this->actingAs($this->member)->get("/p/csv-import-export/files/runs/{$full->id}/export")->assertForbidden();
+        $this->actingAs($this->member)->get("/p/csv-import-export/files/runs/{$mineOnly->id}/export")->assertOk();
     }
 
     public function test_price_list_export_needs_view_suppliers(): void
@@ -118,7 +118,7 @@ final class ExportTest extends TestCase
         $this->grantToMembers(Permissions::EXPORT);
 
         $this->actingAs($this->member)
-            ->post('/csv-import-export/actions/exports', ['entity' => 'price_lists', 'format' => 'csv'])
+            ->post('/p/csv-import-export/actions/exports', ['entity' => 'price_lists', 'format' => 'csv'])
             ->assertForbidden();
 
         $this->grantToMembers('view_suppliers');
@@ -131,30 +131,30 @@ final class ExportTest extends TestCase
         SupplierFactory::new()->create(['organization_id' => $this->organization->id]);
         $run = $this->export('suppliers');
 
-        $response = $this->actingAs($this->admin)->get("/csv-import-export/files/runs/{$run->id}/export");
+        $response = $this->actingAs($this->admin)->get("/p/csv-import-export/files/runs/{$run->id}/export");
         $response->assertOk();
         $this->assertStringContainsString('inventoros-suppliers-', (string) $response->headers->get('content-disposition'));
 
         $outsider = $this->makeUser($this->makeOrganization('Other'), 'admin');
-        $this->actingAs($outsider)->get("/csv-import-export/files/runs/{$run->id}/export")->assertNotFound();
-        $this->get("/csv-import-export/files/runs/{$run->id}/export");
+        $this->actingAs($outsider)->get("/p/csv-import-export/files/runs/{$run->id}/export")->assertNotFound();
+        $this->get("/p/csv-import-export/files/runs/{$run->id}/export");
         $this->assertTrue(true);
     }
 
     public function test_the_sample_file_has_the_entity_columns(): void
     {
-        $response = $this->actingAs($this->admin)->get('/csv-import-export/files/samples/locations');
+        $response = $this->actingAs($this->admin)->get('/p/csv-import-export/files/samples/locations');
 
         $response->assertOk();
         $this->assertStringContainsString('code,name,warehouse_code', $response->streamedContent());
-        $this->actingAs($this->admin)->get('/csv-import-export/files/samples/products')->assertNotFound();
+        $this->actingAs($this->admin)->get('/p/csv-import-export/files/samples/products')->assertNotFound();
     }
 
     public function test_the_error_report_lists_rows_with_their_original_cells(): void
     {
         $run = $this->uploadAndCheck($this->admin, 'suppliers', $this->csv([['code', 'name', 'email'], ['S1', '=1+1', 'bad']]));
 
-        $content = $this->actingAs($this->admin)->get("/csv-import-export/files/runs/{$run->id}/errors")->streamedContent();
+        $content = $this->actingAs($this->admin)->get("/p/csv-import-export/files/runs/{$run->id}/errors")->streamedContent();
 
         $this->assertStringContainsString('line,field,problem,code,name,email', $content);
         $this->assertStringContainsString('2,email,', $content);

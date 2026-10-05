@@ -87,8 +87,8 @@ final class ReliabilityTest extends TestCase
 
         Queue::fake();
 
-        $this->actingAs($this->admin)->post("/csv-import-export/actions/runs/{$run->id}/commit")->assertSessionHas('success');
-        $this->actingAs($this->admin)->post("/csv-import-export/actions/runs/{$run->id}/commit")->assertSessionHas('error');
+        $this->actingAs($this->admin)->post("/p/csv-import-export/actions/runs/{$run->id}/commit")->assertSessionHas('success');
+        $this->actingAs($this->admin)->post("/p/csv-import-export/actions/runs/{$run->id}/commit")->assertSessionHas('error');
 
         Queue::assertPushed(ProcessImport::class, 1);
         $this->assertSame(Run::STATUS_QUEUED, $run->fresh()->status);
@@ -99,9 +99,9 @@ final class ReliabilityTest extends TestCase
         $run = $this->import($this->admin, 'suppliers', $this->csv([['code', 'name'], ['S1', 'One']]));
 
         $this->actingAs($this->admin)
-            ->post("/csv-import-export/actions/runs/{$run->id}/check", ['mapping' => ['code' => '0', 'name' => '1']])
+            ->post("/p/csv-import-export/actions/runs/{$run->id}/check", ['mapping' => ['code' => '0', 'name' => '1']])
             ->assertSessionHas('error');
-        $this->actingAs($this->admin)->delete("/csv-import-export/actions/runs/{$run->id}")->assertSessionHas('error');
+        $this->actingAs($this->admin)->delete("/p/csv-import-export/actions/runs/{$run->id}")->assertSessionHas('error');
 
         $this->assertNotNull(Run::query()->find($run->id));
     }
@@ -114,7 +114,7 @@ final class ReliabilityTest extends TestCase
         $run = $this->uploadAndCheck($this->member, 'suppliers', $this->csv([['code', 'name'], ['S1', 'One']]));
 
         Queue::fake();
-        $this->actingAs($this->member)->post("/csv-import-export/actions/runs/{$run->id}/commit");
+        $this->actingAs($this->member)->post("/p/csv-import-export/actions/runs/{$run->id}/commit");
 
         // The permission is taken away while the job waits in the queue.
         $role = \App\Models\Role::where('slug', 'system-member')->firstOrFail();
