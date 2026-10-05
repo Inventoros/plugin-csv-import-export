@@ -16,6 +16,7 @@ use App\Services\PluginService;
 use App\Support\PluginPageRoutes;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Foundation\Testing\RefreshDatabaseState;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
@@ -36,7 +37,9 @@ use Tests\TestCase as InventorosTestCase;
  */
 abstract class TestCase extends InventorosTestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase {
+        migrateDatabases as migrateCoreDatabases;
+    }
 
     protected Organization $organization;
 
@@ -69,9 +72,19 @@ abstract class TestCase extends InventorosTestCase
      * RefreshDatabase opens its per-test transaction. MySQL commits DDL
      * implicitly, so creating them inside the transaction would end it.
      */
-    protected function afterRefreshingDatabase(): void
+    protected function migrateDatabases(): void
     {
+        $this->migrateCoreDatabases();
         Migrations::run();
+    }
+
+    /**
+     * A test that drops the plugin's tables (uninstall) commits that DDL on
+     * MySQL; make the next test migrate again from scratch.
+     */
+    protected function forgetMigratedState(): void
+    {
+        RefreshDatabaseState::$migrated = false;
     }
 
     protected function activatePlugin(): void

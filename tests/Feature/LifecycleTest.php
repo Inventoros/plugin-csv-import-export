@@ -133,6 +133,8 @@ final class LifecycleTest extends TestCase
      */
     private function runUninstallHook(): void
     {
+        $this->forgetMigratedState();
+
         (static function (string $file): void {
             require $file;
         })(dirname(__DIR__, 2).'/hooks/uninstall.php');
