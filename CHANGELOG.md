@@ -4,6 +4,12 @@ All notable changes to this plugin are documented here. The format follows [Keep
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-10-07
+
+### Fixed
+
+- Imports and exports started by a user who belongs to the organization through a membership rather than as their home organization no longer fail with "no longer a member"; the run works in its own organization with the role the user holds there. Users who are not members are still refused.
+
 ## [1.0.1] - 2026-10-05
 
 ### Changed

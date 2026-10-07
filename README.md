@@ -87,6 +87,7 @@ Admins hold all four. The plugin permission alone is never enough: each record t
 
 ## Compatibility
 
+- On cores with organization memberships (Inventoros#257) members who joined from another organization are included; older cores use the home organization only.
 - Inventoros 2.0.0 or newer, PHP 8.4 or newer. Tested on SQLite, MySQL 8 and PostgreSQL 16.
 - Uses the plugin SDK extensions from Inventoros core PR #250 (`register_permission()`, the shared form, table and dialog components, plugin translations). On a core without them the plugin still installs: its permissions fall back to Import Data and Export Data, and its pages use native form controls styled with the design tokens.
 - Uses these core services, never direct writes: `ApprovalService::submitStockAdjustment()` (stock adjustments and approvals), `WarehouseAccessService`, `ProductService::syncSuppliers()`, `OrganizationMailer`.
