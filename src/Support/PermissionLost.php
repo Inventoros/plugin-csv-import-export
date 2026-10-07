@@ -42,9 +42,11 @@ final class PermissionLost extends RuntimeException
 
     private static function owner(Run $run): User
     {
-        $user = $run->user_id === null ? null : User::query()->find($run->user_id);
+        // Working in the run's organization (with their role there), which
+        // need not be their home organization.
+        $user = Members::userIn($run->user_id, (int) $run->organization_id);
 
-        if ($user === null || (int) $user->organization_id !== $run->organization_id) {
+        if ($user === null) {
             throw new self('The person who started this run is no longer a member of the organization.');
         }
 

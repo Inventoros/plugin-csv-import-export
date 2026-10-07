@@ -9,8 +9,9 @@ use Illuminate\Support\Facades\Auth;
 
 /**
  * Runs queued work as the person who started it, so the core's activity
- * log, observers and hooks attribute every change to them (and the core's
- * organization scope applies to their organization). The previous user, if
+ * log, observers and hooks attribute every change to them, inside the
+ * organization $user works in (PermissionLost loads them into the run's
+ * organization, which need not be their home one). The previous user, if
  * any, is restored afterwards.
  */
 final class ActingUser
@@ -26,10 +27,12 @@ final class ActingUser
         $guard = Auth::guard();
         $previous = $guard->user();
 
-        $guard->setUser($user);
+        // A clone: signing in outside a web request puts that instance back
+        // in its home organization, and $user must stay where it works.
+        $guard->setUser(clone $user);
 
         try {
-            return $work();
+            return Members::runAs($user, (int) $user->organization_id, fn () => $work());
         } finally {
             if ($previous !== null) {
                 $guard->setUser($previous);
