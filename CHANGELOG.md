@@ -4,6 +4,10 @@ All notable changes to this plugin are documented here. The format follows [Keep
 
 ## [Unreleased]
 
+### Changed
+
+- The price list test gives its existing supplier link a cost currency, as current Inventoros versions do.
+
 ## [1.0.2] - 2026-10-07
 
 ### Fixed
