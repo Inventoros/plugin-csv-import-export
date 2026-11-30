@@ -7,6 +7,7 @@ namespace Inventoros\Plugins\CsvImportExport\Tests\Feature;
 use App\Models\Inventory\SupplierPriceHistory;
 use Database\Factories\SupplierFactory;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Inventoros\Plugins\CsvImportExport\Tests\TestCase;
 
 final class PriceListsImportTest extends TestCase
@@ -21,6 +22,9 @@ final class PriceListsImportTest extends TestCase
         DB::table('product_supplier')->insert([
             'product_id' => $widget->id, 'supplier_id' => $globex->id, 'cost_price' => '5.00',
             'supplier_sku' => 'G-1', 'is_primary' => true, 'created_at' => now(), 'updated_at' => now(),
+            // Cores that keep the currency of each cost always store it, and
+            // a cost gaining one would count as a price change.
+            ...(Schema::hasColumn('product_supplier', 'cost_currency') ? ['cost_currency' => $globex->currency] : []),
         ]);
 
         $run = $this->import($this->admin, 'price_lists', $this->csv([
