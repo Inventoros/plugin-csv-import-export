@@ -142,19 +142,16 @@ final class SpreadsheetReader
             if ($first === false) {
                 return;
             }
-            $first = self::utf8(self::stripBom($first));
-            $delimiter = self::delimiter($first);
-            rewind($handle);
+            $header = self::stripBom($first);
+            $delimiter = self::delimiter(self::utf8($header));
+            // A BOM before an opening quote stops fgetcsv recognising the
+            // enclosure, so skip the bytes before parsing the first row.
+            fseek($handle, strlen($first) - strlen($header));
 
             $read = 0;
-            $isFirst = true;
             while (($row = fgetcsv($handle, null, $delimiter, '"', '')) !== false) {
                 if ($row === [null]) {
                     continue;
-                }
-                if ($isFirst) {
-                    $row[0] = self::stripBom((string) $row[0]);
-                    $isFirst = false;
                 }
                 yield array_map(fn ($cell) => self::utf8((string) $cell), $row);
                 if ($limit !== null && ++$read >= $limit) {
