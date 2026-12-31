@@ -64,16 +64,23 @@ final class Mapping
      */
     public static function fromTemplate(array $template, array $headers): array
     {
-        $byHeader = [];
+        $exact = [];
+        $normalised = [];
         foreach ($headers as $index => $header) {
-            $byHeader[Field::normalise($header)] ??= $index;
+            $exact[$header][] = $index;
+            $key = Field::normalise($header);
+            if ($key !== '') {
+                $normalised[$key][] = $index;
+            }
         }
 
         $mapping = [];
         foreach ($template as $field => $header) {
-            $index = $byHeader[Field::normalise((string) $header)] ?? null;
-            if ($index !== null) {
-                $mapping[(string) $field] = $index;
+            // A saved header has no position. Ask for manual mapping when
+            // it cannot identify a unique column in this file.
+            $matches = $exact[(string) $header] ?? $normalised[Field::normalise((string) $header)] ?? [];
+            if (count($matches) === 1) {
+                $mapping[(string) $field] = $matches[0];
             }
         }
 
@@ -111,7 +118,7 @@ final class Mapping
         $mapping = [];
         foreach ($entity->fields() as $field) {
             $index = $input[$field->name] ?? null;
-            if ($index === null || $index === '' || ! is_numeric($index)) {
+            if (! is_int($index) && ! (is_string($index) && ctype_digit($index))) {
                 continue;
             }
             $index = (int) $index;

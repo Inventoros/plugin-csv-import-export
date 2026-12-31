@@ -66,6 +66,7 @@
         "supplier_name": "Lieferantenname",
         "supplier_sku": "Lieferanten-SKU",
         "cost_price": "Einkaufspreis",
+        "cost_currency": "Einkaufswährung",
         "lead_time_days": "Lieferzeit (Tage)",
         "minimum_order_quantity": "Mindestbestellmenge",
         "is_primary": "Hauptlieferant"

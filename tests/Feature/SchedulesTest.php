@@ -54,6 +54,17 @@ final class SchedulesTest extends TestCase
         $this->assertSame('2026-10-12 10:30:00', $schedule->nextRunAfter(now())->format('Y-m-d H:i:s'), 'next Monday');
     }
 
+    public function test_schedules_keep_their_local_time_after_a_skipped_hour(): void
+    {
+        $this->organization->forceFill(['timezone' => 'America/Toronto'])->save();
+        $schedule = new Schedule(['organization_id' => $this->organization->id, 'frequency' => 'daily', 'time_of_day' => '02:30']);
+        $after = CarbonImmutable::parse('2026-03-08 16:00', 'UTC');
+
+        $this->assertSame('2026-03-09 06:30', $schedule->nextRunAfter($after)->format('Y-m-d H:i'));
+        $schedule->forceFill(['frequency' => 'weekly', 'day_of_week' => 0]);
+        $this->assertSame('2026-03-15 06:30', $schedule->nextRunAfter($after)->format('Y-m-d H:i'));
+    }
+
     public function test_bad_destinations_are_refused(): void
     {
         $post = fn (array $overrides) => $this->actingAs($this->admin)->post('/p/csv-import-export/actions/schedules', $this->payload($overrides));
@@ -101,6 +112,21 @@ final class SchedulesTest extends TestCase
         $run = Run::query()->where('schedule_id', $schedule->id)->firstOrFail();
         $this->assertSame(Run::STATUS_COMPLETED, $run->status);
         $this->assertSame('sent', $schedule->fresh()->last_status);
+    }
+
+    public function test_a_failed_storage_write_is_not_reported_as_stored(): void
+    {
+        config(['filesystems.disks.exports' => ['driver' => 'local']]);
+        $disk = \Mockery::mock(\Illuminate\Contracts\Filesystem\Filesystem::class);
+        $disk->shouldReceive('writeStream')->once()->andReturn(false);
+        Storage::set('exports', $disk);
+        $this->actingAs($this->admin)->post('/p/csv-import-export/actions/schedules', $this->payload([
+            'destination' => 'storage', 'disk' => 'exports', 'recipients' => null,
+        ]))->assertSessionHasNoErrors();
+
+        $schedule = Schedule::query()->sole();
+        $this->assertSame('failed', app(ScheduleRunner::class)->deliver($schedule));
+        $this->assertSame('failed', $schedule->fresh()->last_status);
     }
 
     public function test_a_scheduled_export_can_be_written_to_a_storage_disk(): void

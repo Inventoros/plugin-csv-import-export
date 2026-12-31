@@ -10,6 +10,7 @@ use App\Models\Scopes\OrganizationScope;
 use App\Models\User;
 use App\Services\ProductService;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * Supplier price lists: the link between a product and a supplier, with the
@@ -27,7 +28,16 @@ final class PriceListsEntity extends Entity
 {
     private const COLUMNS = ['sku', 'supplier_code', 'supplier_name', 'supplier_sku', 'cost_price', 'lead_time_days', 'minimum_order_quantity', 'is_primary'];
 
-    private const LINK_FIELDS = ['supplier_sku', 'cost_price', 'lead_time_days', 'minimum_order_quantity'];
+    private const LINK_FIELDS = ['supplier_sku', 'cost_price', 'lead_time_days', 'minimum_order_quantity', 'cost_currency'];
+
+    private ?bool $hasCostCurrency = null;
+
+    private function hasCostCurrency(): bool
+    {
+        // Older cores only know the supplier's currency. Check once per
+        // entity, never once per row of a long-running import.
+        return $this->hasCostCurrency ??= Schema::hasColumn('product_supplier', 'cost_currency');
+    }
 
     public function __construct(private readonly ProductService $products) {}
 
@@ -43,10 +53,11 @@ final class PriceListsEntity extends Entity
             new Field('supplier_code', aliases: ['vendor_code']),
             new Field('supplier_name', aliases: ['supplier', 'vendor', 'vendor_name']),
             new Field('supplier_sku', aliases: ['vendor_sku', 'supplier_part_number', 'mpn', 'part_number']),
-            new Field('cost_price', Field::DECIMAL, min: 0, aliases: ['cost', 'price', 'unit_cost', 'purchase_price']),
+            new Field('cost_price', Field::DECIMAL, min: 0, aliases: ['cost', 'price', 'unit_cost', 'purchase_price'], maxAmount: 99999999.99),
             new Field('lead_time_days', Field::INTEGER, min: 0, aliases: ['lead_time', 'lead_days']),
             new Field('minimum_order_quantity', Field::INTEGER, min: 1, aliases: ['moq', 'min_order_qty', 'minimum_order']),
             new Field('is_primary', Field::BOOLEAN, aliases: ['primary', 'preferred', 'primary_supplier']),
+            ...($this->hasCostCurrency() ? [new Field('cost_currency', Field::CURRENCY, aliases: ['price_currency', 'unit_cost_currency'])] : []),
         ];
     }
 
@@ -74,6 +85,13 @@ final class PriceListsEntity extends Entity
     {
         $plan = new RowPlan;
         $this->parseAll($values, $plan);
+
+        // Match the limits in the product form on manual supplier links.
+        foreach (['lead_time_days' => 3650, 'minimum_order_quantity' => 1000000] as $field => $limit) {
+            if (($plan->data[$field] ?? 0) > $limit) {
+                $plan->error($field, "Must be at most {$limit}.");
+            }
+        }
 
         if (! array_key_exists('sku', $plan->data) && ! $this->hasErrorFor($plan, 'sku')) {
             $plan->error('sku', 'Required.');
@@ -191,7 +209,7 @@ final class PriceListsEntity extends Entity
 
     public function exportHeaders(): array
     {
-        return self::COLUMNS;
+        return $this->hasCostCurrency() ? [...self::COLUMNS, 'cost_currency'] : self::COLUMNS;
     }
 
     public function exportRows(User $user): iterable
@@ -207,6 +225,7 @@ final class PriceListsEntity extends Entity
                 'product_supplier.id', 'products.sku', 'suppliers.code', 'suppliers.name',
                 'product_supplier.supplier_sku', 'product_supplier.cost_price', 'product_supplier.lead_time_days',
                 'product_supplier.minimum_order_quantity', 'product_supplier.is_primary',
+                ...($this->hasCostCurrency() ? ['product_supplier.cost_currency'] : []),
             ])
             ->orderBy('product_supplier.id');
 
@@ -220,13 +239,14 @@ final class PriceListsEntity extends Entity
                 $link->lead_time_days,
                 $link->minimum_order_quantity,
                 $link->is_primary ? 'yes' : 'no',
+                ...($this->hasCostCurrency() ? [$link->cost_currency] : []),
             ];
         }
     }
 
     public function sampleRow(): array
     {
-        return ['WIDGET-001', 'SUP-001', 'Northwind Traders', 'NW-88812', '4.25', '14', '50', 'yes'];
+        return ['WIDGET-001', 'SUP-001', 'Northwind Traders', 'NW-88812', '4.25', '14', '50', 'yes', ...($this->hasCostCurrency() ? ['USD'] : [])];
     }
 
     private function stored(mixed $value, string $field): string

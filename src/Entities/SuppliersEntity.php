@@ -90,6 +90,9 @@ final class SuppliersEntity extends Entity
         }
 
         $existing = $matches->first();
+        if ($existing !== null && ($first = $context->seen('supplier:'.$existing->id, $line)) !== null) {
+            return $plan->error($code !== null ? 'code' : 'name', "The same supplier is already on line {$first}.");
+        }
 
         if ($existing === null && $code !== null
             && Supplier::withTrashed()->withoutGlobalScope(OrganizationScope::class)

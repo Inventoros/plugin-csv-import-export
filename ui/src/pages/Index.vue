@@ -135,7 +135,7 @@ onBeforeUnmount(() => window.clearInterval(timer));
                                 ref="fileInput"
                                 class="file-input"
                                 type="file"
-                                accept=".csv,.txt,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                                accept=".csv,.tsv,.txt,.xlsx,text/csv,text/tab-separated-values,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
                                 @change="onFile"
                             />
                             <p v-if="upload.errors.file" class="error">{{ upload.errors.file }}</p>

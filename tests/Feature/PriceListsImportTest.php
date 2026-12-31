@@ -51,6 +51,54 @@ final class PriceListsImportTest extends TestCase
         $this->assertSame(2, SupplierPriceHistory::withoutGlobalScopes()->where('product_id', $widget->id)->count());
     }
 
+    public function test_a_cost_can_be_imported_and_repriced_in_a_different_currency(): void
+    {
+        if (! Schema::hasColumn('product_supplier', 'cost_currency')) {
+            $this->markTestSkipped('The core does not store cost currencies.');
+        }
+        $widget = $this->product('WIDGET');
+        SupplierFactory::new()->create(['organization_id' => $this->organization->id, 'code' => 'NW', 'currency' => 'USD']);
+        $headers = ['sku', 'supplier_code', 'cost_price', 'cost_currency'];
+        $this->import($this->admin, 'price_lists', $this->csv([$headers, ['WIDGET', 'NW', '4.25', 'cad']]));
+        $links = DB::table('product_supplier')->where('product_id', $widget->id);
+        $this->assertSame('CAD', $links->value('cost_currency'));
+
+        $change = $this->import($this->admin, 'price_lists', $this->csv([$headers, ['WIDGET', 'NW', '', 'EUR']]));
+        $this->assertSame(1, $change->updated_count);
+        $this->assertSame('EUR', $links->value('cost_currency'));
+        $this->assertSame(4.25, (float) $links->value('cost_price'));
+        $this->assertSame(2, SupplierPriceHistory::withoutGlobalScopes()->where('product_id', $widget->id)->count());
+    }
+
+    public function test_the_supplier_price_limit_is_checked_before_writing(): void
+    {
+        $this->product('WIDGET');
+        SupplierFactory::new()->create(['organization_id' => $this->organization->id, 'code' => 'NW']);
+        $run = $this->import($this->admin, 'price_lists', $this->csv([
+            ['sku', 'supplier_code', 'cost_price'],
+            ['WIDGET', 'NW', '100000000.00'],
+        ]));
+
+        $this->assertSame(1, $run->error_count);
+        $this->assertSame(0, DB::table('product_supplier')->count());
+    }
+
+    public function test_price_lists_observe_the_product_forms_lead_time_and_minimum_order_limits(): void
+    {
+        $this->product('WIDGET');
+        foreach (['A', 'B', 'C'] as $code) {
+            SupplierFactory::new()->create(['organization_id' => $this->organization->id, 'code' => $code]);
+        }
+
+        $run = $this->import($this->admin, 'price_lists', $this->csv([
+            ['sku', 'supplier_code', 'lead_time_days', 'minimum_order_quantity'],
+            ['WIDGET', 'A', '3650', '1000000'],
+            ['WIDGET', 'B', '3651', '1'],
+            ['WIDGET', 'C', '1', '1000001'],
+        ]));
+        $this->assertSame([1, 2], [$run->created_count, $run->error_count]);
+    }
+
     public function test_a_row_can_make_a_supplier_the_primary_one(): void
     {
         $widget = $this->product('WIDGET');

@@ -66,6 +66,7 @@
         "supplier_name": "Tedarikçi adı",
         "supplier_sku": "Tedarikçi SKU'su",
         "cost_price": "Maliyet fiyatı",
+        "cost_currency": "Maliyet para birimi",
         "lead_time_days": "Teslim süresi (gün)",
         "minimum_order_quantity": "Minimum sipariş miktarı",
         "is_primary": "Ana tedarikçi"

@@ -66,6 +66,7 @@
         "supplier_name": "اسم المورد",
         "supplier_sku": "SKU لدى المورد",
         "cost_price": "سعر التكلفة",
+        "cost_currency": "عملة التكلفة",
         "lead_time_days": "مدة التوريد (بالأيام)",
         "minimum_order_quantity": "الحد الأدنى لكمية الطلب",
         "is_primary": "المورد الرئيسي"

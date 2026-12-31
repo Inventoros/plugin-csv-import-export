@@ -4,6 +4,42 @@ All notable changes to this plugin are documented here. The format follows [Keep
 
 ## [Unreleased]
 
+### Added
+
+- Upload tab-separated .tsv files directly from the file picker.
+
+- CSV imports recognise Excel separator directives for comma, tab, pipe and semicolon files.
+
+- The supplier cost currency field has a label in all 14 interface languages.
+
+- Supplier price lists include the cost currency on compatible versions of Inventoros. The optional column works in CSV and XLSX imports and exports.
+
+### Fixed
+
+- Supplier price imports follow the product form limits for lead time (3,650 days) and minimum order quantity (1,000,000 units).
+
+- A scheduled export reports a failed delivery when a storage disk returns false without throwing an exception.
+
+- A file cannot update an existing customer or supplier twice by alternating between its code and its email address or name.
+
+- Dry runs catch non-finite amounts and values that exceed the customer credit limit or supplier cost column after rounding.
+
+- Invalid grouping such as 4,25 now produces a row error instead of importing 425.
+
+- CSV imports detect the separator on the first nonblank line.
+
+- Dry runs flag whole numbers outside the supported database range before an import can fail or truncate them.
+
+- Daily and weekly exports return to the selected local time after the spring clock change.
+
+- A UTF-8 byte-order mark before a quoted first header no longer splits that column at embedded separators.
+
+- Templates prefer an exact header match and leave duplicate or ambiguous columns for manual mapping.
+
+- Import mappings no longer silently round fractional column positions or accept scientific notation.
+
+- Saved mappings now distinguish non-Latin column names when the next file has its columns in a different order.
+
 ### Changed
 
 - The price list test gives its existing supplier link a cost currency, as current Inventoros versions do.

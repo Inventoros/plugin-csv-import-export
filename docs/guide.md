@@ -15,6 +15,8 @@ How files are read, how rows are matched, and what each record type accepts.
 ## Files
 
 - CSV or XLSX, up to 20 MB and 100,000 data rows. The first row names the columns.
+- An optional Excel separator directive (for example, sep=;) may appear on a line before the CSV header.
+- Tab-separated files can be uploaded directly with the .tsv extension.
 - The format is detected from the file's content, not its name.
 - CSV: comma, semicolon, tab or pipe separated (detected from the header line), UTF-8 with or without a byte-order mark, or Windows-1252.
 - XLSX: the first worksheet is read, values only. A formula cell imports the value Excel saved with it; formulas are never calculated.
@@ -30,6 +32,7 @@ How files are read, how rows are matched, and what each record type accepts.
 Rules that apply to every record type:
 
 - Blank cells never erase a stored value. Only cells with a value are written.
+- Use a period for decimals. Thousands may be grouped with commas or spaces, as in 1,234.50 or 1 234.50. A decimal comma will trigger a row error.
 - A row that matches a record already earlier in the same file is refused, so a file cannot change a record twice.
 - Text cells lose leading `=`, `+`, `-`, `@`, tab and carriage-return characters, so a formula is never stored. Phone-style values such as `+1 555 0100` keep their sign.
 - Yes/no columns accept `yes/no`, `true/false`, `1/0`, `y/n`, `active/inactive`, `on/off`.
@@ -43,7 +46,7 @@ Rules that apply to every record type:
 | Customers | code, else email | code, name, company_name, contact_name, email, phone, billing_* and shipping_* address fields, tax_id, payment_terms, credit_limit, currency, notes, is_active | Create Customers to create, Edit Customers to update |
 | Locations and bins | code | code, name, warehouse_code, description, aisle, shelf, bin, capacity, is_active | Manage Locations, and access to the warehouse |
 | Stock levels | SKU or barcode (product or variant) and location code | sku, location_code, quantity, reason, notes | Manage Stock, and access to the location's warehouse |
-| Supplier price lists | product SKU and supplier code (or name) | sku, supplier_code, supplier_name, supplier_sku, cost_price, lead_time_days, minimum_order_quantity, is_primary | Edit Products |
+| Supplier price lists | product SKU and supplier code (or name) | sku, supplier_code, supplier_name, supplier_sku, cost_price, lead_time_days, minimum_order_quantity, is_primary, cost_currency (where supported) | Edit Products |
 
 A code held by a deleted supplier or customer is reported rather than reused; restore the record or use another code. When several records share a name or email, add a code column to tell them apart.
 
@@ -65,9 +68,13 @@ Details:
 
 ### Supplier price lists
 
+On versions of Inventoros that store currencies on supplier links, the optional `cost_currency` column accepts a three-letter code such as CAD. Exports include the stored currency. Leaving the cell blank preserves the existing currency. Changing only the currency keeps the numeric cost and records a price change, without converting the amount.
+
 Each row creates or updates the link between a product and a supplier. The product's other supplier links are kept. A row with `is_primary` set to yes makes that supplier the product's primary supplier (there is always exactly one). Every changed cost is recorded in the product's supplier price history.
 
 ## Mapping templates
+
+If several headers differ only in punctuation or case, an exact match wins. If several columns still match, select the column manually before you check the file.
 
 A template stores which column header feeds which field, plus the import options. It applies to any file with the same headers, in any column order. Save one from the mapping step ("Save this mapping as a template") or create and edit them on **Mapping templates**. Templates belong to the organization and need the Manage import mapping templates permission.
 

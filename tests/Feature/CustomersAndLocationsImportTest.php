@@ -12,6 +12,18 @@ use Inventoros\Plugins\CsvImportExport\Tests\TestCase;
 
 final class CustomersAndLocationsImportTest extends TestCase
 {
+    public function test_a_customer_cannot_be_changed_twice_using_email_then_code(): void
+    {
+        $customer = Customer::factory()->create(['organization_id' => $this->organization->id, 'code' => 'A', 'email' => 'a@example.com']);
+        $run = $this->import($this->admin, 'customers', $this->csv([
+            ['code', 'email', 'phone'],
+            ['', 'a@example.com', '555-0001'],
+            ['A', '', '555-0002'],
+        ]));
+        $this->assertSame([1, 1], [$run->updated_count, $run->error_count]);
+        $this->assertSame('555-0001', $customer->fresh()->phone);
+    }
+
     public function test_customers_are_matched_by_code_then_email_and_fire_core_hooks(): void
     {
         $created = [];
@@ -49,6 +61,18 @@ final class CustomersAndLocationsImportTest extends TestCase
         $this->assertSame(1, $run->updated_count);
         $this->assertSame(1, $run->error_count);
         $this->assertFalse(Customer::withoutGlobalScopes()->where('code', 'C-2')->exists());
+    }
+
+    public function test_capacity_must_fit_an_integer_column(): void
+    {
+        $run = $this->import($this->admin, 'locations', $this->csv([
+            ['code', 'name', 'capacity'],
+            ['A', 'Valid', '2,147,483,647'],
+            ['B', 'Too large', '2147483648'],
+            ['C', 'Beyond PHP integers', '999999999999999999999'],
+        ]));
+
+        $this->assertSame([1, 2], [$run->created_count, $run->error_count]);
     }
 
     public function test_locations_are_created_in_warehouses_matched_by_code(): void

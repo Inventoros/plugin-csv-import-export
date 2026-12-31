@@ -138,23 +138,26 @@ final class SpreadsheetReader
         }
 
         try {
-            $first = fgets($handle);
-            if ($first === false) {
-                return;
+            do {
+                $first = fgets($handle);
+                if ($first === false) {
+                    return;
+                }
+                $header = self::stripBom($first);
+            } while (trim($header) === '');
+            if (preg_match('/^sep=([,;\t|])$/iD', rtrim($header, "\r\n"), $matches) === 1) {
+                // Excel's separator directive is metadata, not a column.
+                $delimiter = $matches[1];
+            } else {
+                $delimiter = self::delimiter(self::utf8($header));
+                // Skip any BOM before parsing the first quoted header.
+                fseek($handle, -strlen($header), SEEK_CUR);
             }
-            $first = self::utf8(self::stripBom($first));
-            $delimiter = self::delimiter($first);
-            rewind($handle);
 
             $read = 0;
-            $isFirst = true;
             while (($row = fgetcsv($handle, null, $delimiter, '"', '')) !== false) {
                 if ($row === [null]) {
                     continue;
-                }
-                if ($isFirst) {
-                    $row[0] = self::stripBom((string) $row[0]);
-                    $isFirst = false;
                 }
                 yield array_map(fn ($cell) => self::utf8((string) $cell), $row);
                 if ($limit !== null && ++$read >= $limit) {

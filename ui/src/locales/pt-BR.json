@@ -66,6 +66,7 @@
         "supplier_name": "Nome do fornecedor",
         "supplier_sku": "SKU do fornecedor",
         "cost_price": "Preço de custo",
+        "cost_currency": "Moeda do custo",
         "lead_time_days": "Prazo de entrega (dias)",
         "minimum_order_quantity": "Quantidade mínima do pedido",
         "is_primary": "Fornecedor principal"

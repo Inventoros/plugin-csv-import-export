@@ -66,6 +66,7 @@
         "supplier_name": "Naam leverancier",
         "supplier_sku": "Leveranciers-SKU",
         "cost_price": "Kostprijs",
+        "cost_currency": "Valuta van de kostprijs",
         "lead_time_days": "Levertijd (dagen)",
         "minimum_order_quantity": "Minimale bestelhoeveelheid",
         "is_primary": "Hoofdleverancier"

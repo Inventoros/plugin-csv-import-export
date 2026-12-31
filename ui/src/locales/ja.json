@@ -66,6 +66,7 @@
         "supplier_name": "仕入先名",
         "supplier_sku": "仕入先SKU",
         "cost_price": "原価",
+        "cost_currency": "原価の通貨",
         "lead_time_days": "リードタイム(日)",
         "minimum_order_quantity": "最小発注数量",
         "is_primary": "主要仕入先"

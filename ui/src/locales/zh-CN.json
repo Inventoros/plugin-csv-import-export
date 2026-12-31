@@ -66,6 +66,7 @@
         "supplier_name": "供应商名称",
         "supplier_sku": "供应商 SKU",
         "cost_price": "成本价",
+        "cost_currency": "成本币种",
         "lead_time_days": "交货周期（天）",
         "minimum_order_quantity": "最小订购量",
         "is_primary": "主供应商"
