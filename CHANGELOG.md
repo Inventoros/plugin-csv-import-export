@@ -4,6 +4,10 @@ All notable changes to this plugin are documented here. The format follows [Keep
 
 ## [Unreleased]
 
+### Added
+
+- Supplier price lists include the cost currency on compatible versions of Inventoros. The optional column works in CSV and XLSX imports and exports.
+
 ### Fixed
 
 - Dry runs flag whole numbers outside the supported database range before an import can fail or truncate them.

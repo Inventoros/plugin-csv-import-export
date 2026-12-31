@@ -51,6 +51,25 @@ final class PriceListsImportTest extends TestCase
         $this->assertSame(2, SupplierPriceHistory::withoutGlobalScopes()->where('product_id', $widget->id)->count());
     }
 
+    public function test_a_cost_can_be_imported_and_repriced_in_a_different_currency(): void
+    {
+        if (! Schema::hasColumn('product_supplier', 'cost_currency')) {
+            $this->markTestSkipped('The core does not store cost currencies.');
+        }
+        $widget = $this->product('WIDGET');
+        SupplierFactory::new()->create(['organization_id' => $this->organization->id, 'code' => 'NW', 'currency' => 'USD']);
+        $headers = ['sku', 'supplier_code', 'cost_price', 'cost_currency'];
+        $this->import($this->admin, 'price_lists', $this->csv([$headers, ['WIDGET', 'NW', '4.25', 'cad']]));
+        $links = DB::table('product_supplier')->where('product_id', $widget->id);
+        $this->assertSame('CAD', $links->value('cost_currency'));
+
+        $change = $this->import($this->admin, 'price_lists', $this->csv([$headers, ['WIDGET', 'NW', '', 'EUR']]));
+        $this->assertSame(1, $change->updated_count);
+        $this->assertSame('EUR', $links->value('cost_currency'));
+        $this->assertSame(4.25, (float) $links->value('cost_price'));
+        $this->assertSame(2, SupplierPriceHistory::withoutGlobalScopes()->where('product_id', $widget->id)->count());
+    }
+
     public function test_a_row_can_make_a_supplier_the_primary_one(): void
     {
         $widget = $this->product('WIDGET');

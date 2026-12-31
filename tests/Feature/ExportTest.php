@@ -113,6 +113,23 @@ final class ExportTest extends TestCase
         $this->actingAs($this->member)->get("/p/csv-import-export/files/runs/{$mineOnly->id}/export")->assertOk();
     }
 
+    public function test_price_list_export_includes_the_link_currency(): void
+    {
+        if (! \Illuminate\Support\Facades\Schema::hasColumn('product_supplier', 'cost_currency')) {
+            $this->markTestSkipped('The core does not store cost currencies.');
+        }
+        $widget = $this->product('WIDGET');
+        $supplier = SupplierFactory::new()->create(['organization_id' => $this->organization->id, 'code' => 'NW', 'currency' => 'USD']);
+        DB::table('product_supplier')->insert([
+            'product_id' => $widget->id, 'supplier_id' => $supplier->id,
+            'cost_price' => '6.50', 'cost_currency' => 'CAD', 'is_primary' => true,
+        ]);
+
+        [$headers, $row] = $this->rows($this->export('price_lists'));
+        $this->assertContains('cost_currency', $headers);
+        $this->assertSame('CAD', array_combine($headers, $row)['cost_currency']);
+    }
+
     public function test_price_list_export_needs_view_suppliers(): void
     {
         $this->grantToMembers(Permissions::EXPORT);

@@ -65,6 +65,8 @@ Details:
 
 ### Supplier price lists
 
+On versions of Inventoros that store currencies on supplier links, the optional `cost_currency` column accepts a three-letter code such as CAD. Exports include the stored currency. Leaving the cell blank preserves the existing currency. Changing only the currency keeps the numeric cost and records a price change, without converting the amount.
+
 Each row creates or updates the link between a product and a supplier. The product's other supplier links are kept. A row with `is_primary` set to yes makes that supplier the product's primary supplier (there is always exactly one). Every changed cost is recorded in the product's supplier price history.
 
 ## Mapping templates
