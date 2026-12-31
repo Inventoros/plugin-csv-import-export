@@ -10,6 +10,8 @@ All notable changes to this plugin are documented here. The format follows [Keep
 
 ### Fixed
 
+- CSV imports detect the separator on the first nonblank line.
+
 - Dry runs flag whole numbers outside the supported database range before an import can fail or truncate them.
 
 - Daily and weekly exports return to the selected local time after the spring clock change.
