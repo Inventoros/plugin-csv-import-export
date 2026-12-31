@@ -30,6 +30,7 @@ How files are read, how rows are matched, and what each record type accepts.
 Rules that apply to every record type:
 
 - Blank cells never erase a stored value. Only cells with a value are written.
+- Use a period for decimals. Thousands may be grouped with commas or spaces, as in 1,234.50 or 1 234.50. A decimal comma will trigger a row error.
 - A row that matches a record already earlier in the same file is refused, so a file cannot change a record twice.
 - Text cells lose leading `=`, `+`, `-`, `@`, tab and carriage-return characters, so a formula is never stored. Phone-style values such as `+1 555 0100` keep their sign.
 - Yes/no columns accept `yes/no`, `true/false`, `1/0`, `y/n`, `active/inactive`, `on/off`.

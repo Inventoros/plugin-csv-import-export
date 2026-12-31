@@ -10,6 +10,8 @@ All notable changes to this plugin are documented here. The format follows [Keep
 
 ### Fixed
 
+- Invalid grouping such as 4,25 now produces a row error instead of importing 425.
+
 - CSV imports detect the separator on the first nonblank line.
 
 - Dry runs flag whole numbers outside the supported database range before an import can fail or truncate them.

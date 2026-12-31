@@ -126,7 +126,7 @@ abstract class Entity
 
         switch ($field->type) {
             case Field::INTEGER:
-                $clean = str_replace([',', ' '], '', $raw);
+                $clean = self::ungroup($raw);
                 if (preg_match('/^[+-]?\d+(\.0+)?$/', $clean) !== 1) {
                     $plan->error($field->name, "\"{$raw}\" is not a whole number.");
 
@@ -149,7 +149,7 @@ abstract class Entity
                 return $value;
 
             case Field::DECIMAL:
-                $clean = str_replace([',', ' ', '$'], '', $raw);
+                $clean = self::ungroup((string) preg_replace('/^([+-]?)\$\s*/', '$1', $raw));
                 if (! is_numeric($clean)) {
                     $plan->error($field->name, "\"{$raw}\" is not a number.");
 
@@ -221,6 +221,19 @@ abstract class Entity
 
                 return $value;
         }
+    }
+
+    /**
+     * Strip only complete thousands groups. In particular a decimal comma
+     * must not turn 4,25 into a price of 425 or 1,5 into a count of 15.
+     */
+    private static function ungroup(string $number): string
+    {
+        if (preg_match('/^[+-]?\d{1,3}([, ])\d{3}(?:\1\d{3})*(?:\.\d+)?$/D', $number, $parts) === 1) {
+            return str_replace($parts[1], '', $number);
+        }
+
+        return $number;
     }
 
     /**
