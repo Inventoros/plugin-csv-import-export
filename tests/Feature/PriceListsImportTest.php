@@ -83,6 +83,22 @@ final class PriceListsImportTest extends TestCase
         $this->assertSame(0, DB::table('product_supplier')->count());
     }
 
+    public function test_price_lists_observe_the_product_forms_lead_time_and_minimum_order_limits(): void
+    {
+        $this->product('WIDGET');
+        foreach (['A', 'B', 'C'] as $code) {
+            SupplierFactory::new()->create(['organization_id' => $this->organization->id, 'code' => $code]);
+        }
+
+        $run = $this->import($this->admin, 'price_lists', $this->csv([
+            ['sku', 'supplier_code', 'lead_time_days', 'minimum_order_quantity'],
+            ['WIDGET', 'A', '3650', '1000000'],
+            ['WIDGET', 'B', '3651', '1'],
+            ['WIDGET', 'C', '1', '1000001'],
+        ]));
+        $this->assertSame([1, 2], [$run->created_count, $run->error_count]);
+    }
+
     public function test_a_row_can_make_a_supplier_the_primary_one(): void
     {
         $widget = $this->product('WIDGET');

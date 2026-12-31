@@ -16,6 +16,8 @@ All notable changes to this plugin are documented here. The format follows [Keep
 
 ### Fixed
 
+- Supplier price imports follow the product form limits for lead time (3,650 days) and minimum order quantity (1,000,000 units).
+
 - A scheduled export reports a failed delivery when a storage disk returns false without throwing an exception.
 
 - A file cannot update an existing customer or supplier twice by alternating between its code and its email address or name.

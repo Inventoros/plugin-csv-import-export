@@ -86,6 +86,13 @@ final class PriceListsEntity extends Entity
         $plan = new RowPlan;
         $this->parseAll($values, $plan);
 
+        // Match the limits in the product form on manual supplier links.
+        foreach (['lead_time_days' => 3650, 'minimum_order_quantity' => 1000000] as $field => $limit) {
+            if (($plan->data[$field] ?? 0) > $limit) {
+                $plan->error($field, "Must be at most {$limit}.");
+            }
+        }
+
         if (! array_key_exists('sku', $plan->data) && ! $this->hasErrorFor($plan, 'sku')) {
             $plan->error('sku', 'Required.');
         }
