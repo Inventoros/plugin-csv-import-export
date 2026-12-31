@@ -6,6 +6,8 @@ All notable changes to this plugin are documented here. The format follows [Keep
 
 ### Fixed
 
+- Templates prefer an exact header match and leave duplicate or ambiguous columns for manual mapping.
+
 - Import mappings no longer silently round fractional column positions or accept scientific notation.
 
 - Saved mappings now distinguish non-Latin column names when the next file has its columns in a different order.

@@ -69,6 +69,8 @@ Each row creates or updates the link between a product and a supplier. The produ
 
 ## Mapping templates
 
+If several headers differ only in punctuation or case, an exact match wins. If several columns still match, select the column manually before you check the file.
+
 A template stores which column header feeds which field, plus the import options. It applies to any file with the same headers, in any column order. Save one from the mapping step ("Save this mapping as a template") or create and edit them on **Mapping templates**. Templates belong to the organization and need the Manage import mapping templates permission.
 
 ## Exports

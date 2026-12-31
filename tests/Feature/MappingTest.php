@@ -20,6 +20,15 @@ final class MappingTest extends TestCase
         $this->assertSame(['code' => 0, 'email' => 1], $mapping);
     }
 
+    public function test_a_template_prefers_an_exact_header_and_skips_ambiguous_matches(): void
+    {
+        $template = ['code' => 'Item ID', 'name' => 'Name', 'email' => 'E mail', 'phone' => '+'];
+        $headers = ['Item-ID', 'Item ID', 'Name', 'Name', 'e_mail', 'E-MAIL', '-'];
+
+        $this->assertSame(['code' => 1], Mapping::fromTemplate($template, $headers));
+        $this->assertSame(['email' => 0], Mapping::fromTemplate($template, ['E-MAIL']));
+    }
+
     public function test_templates_distinguish_non_latin_headers_in_any_order(): void
     {
         $template = Mapping::toTemplate(['code' => 0, 'name' => 1, 'phone' => 2], ['编号', '名称', 'Телефон']);
