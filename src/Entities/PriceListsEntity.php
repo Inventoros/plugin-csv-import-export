@@ -53,7 +53,7 @@ final class PriceListsEntity extends Entity
             new Field('supplier_code', aliases: ['vendor_code']),
             new Field('supplier_name', aliases: ['supplier', 'vendor', 'vendor_name']),
             new Field('supplier_sku', aliases: ['vendor_sku', 'supplier_part_number', 'mpn', 'part_number']),
-            new Field('cost_price', Field::DECIMAL, min: 0, aliases: ['cost', 'price', 'unit_cost', 'purchase_price']),
+            new Field('cost_price', Field::DECIMAL, min: 0, aliases: ['cost', 'price', 'unit_cost', 'purchase_price'], maxAmount: 99999999.99),
             new Field('lead_time_days', Field::INTEGER, min: 0, aliases: ['lead_time', 'lead_days']),
             new Field('minimum_order_quantity', Field::INTEGER, min: 1, aliases: ['moq', 'min_order_qty', 'minimum_order']),
             new Field('is_primary', Field::BOOLEAN, aliases: ['primary', 'preferred', 'primary_supplier']),

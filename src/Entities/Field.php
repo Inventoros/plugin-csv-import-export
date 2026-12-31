@@ -38,6 +38,7 @@ final class Field
         public readonly int $max = 255,
         public readonly array $aliases = [],
         public readonly ?int $min = null,
+        public readonly ?float $maxAmount = null,
     ) {}
 
     public static function normalise(string $header): string

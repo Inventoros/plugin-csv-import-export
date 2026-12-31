@@ -51,7 +51,7 @@ final class CustomersEntity extends Entity
             new Field('shipping_country'),
             new Field('tax_id', max: 64, aliases: ['vat', 'vat_number', 'tax_number', 'gst', 'ein']),
             new Field('payment_terms', aliases: ['terms']),
-            new Field('credit_limit', Field::DECIMAL, min: 0),
+            new Field('credit_limit', Field::DECIMAL, min: 0, maxAmount: 9999999999.99),
             new Field('currency', Field::CURRENCY),
             new Field('notes', max: 5000, aliases: ['note', 'comments']),
             new Field('is_active', Field::BOOLEAN, aliases: ['active', 'status', 'enabled']),

@@ -10,6 +10,8 @@ All notable changes to this plugin are documented here. The format follows [Keep
 
 ### Fixed
 
+- Dry runs catch non-finite amounts and values that exceed the customer credit limit or supplier cost column after rounding.
+
 - Invalid grouping such as 4,25 now produces a row error instead of importing 425.
 
 - CSV imports detect the separator on the first nonblank line.

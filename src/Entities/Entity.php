@@ -150,7 +150,7 @@ abstract class Entity
 
             case Field::DECIMAL:
                 $clean = self::ungroup((string) preg_replace('/^([+-]?)\$\s*/', '$1', $raw));
-                if (! is_numeric($clean)) {
+                if (! is_numeric($clean) || ! is_finite((float) $clean)) {
                     $plan->error($field->name, "\"{$raw}\" is not a number.");
 
                     return null;
@@ -161,7 +161,14 @@ abstract class Entity
                     return null;
                 }
 
-                return number_format(round((float) $clean, 2), 2, '.', '');
+                $amount = round((float) $clean, 2);
+                if ($field->maxAmount !== null && $amount > $field->maxAmount) {
+                    $plan->error($field->name, "Must be at most {$field->maxAmount}.");
+
+                    return null;
+                }
+
+                return number_format($amount, 2, '.', '');
 
             case Field::BOOLEAN:
                 $value = strtolower($raw);

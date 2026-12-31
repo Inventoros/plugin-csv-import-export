@@ -70,6 +70,19 @@ final class PriceListsImportTest extends TestCase
         $this->assertSame(2, SupplierPriceHistory::withoutGlobalScopes()->where('product_id', $widget->id)->count());
     }
 
+    public function test_the_supplier_price_limit_is_checked_before_writing(): void
+    {
+        $this->product('WIDGET');
+        SupplierFactory::new()->create(['organization_id' => $this->organization->id, 'code' => 'NW']);
+        $run = $this->import($this->admin, 'price_lists', $this->csv([
+            ['sku', 'supplier_code', 'cost_price'],
+            ['WIDGET', 'NW', '100000000.00'],
+        ]));
+
+        $this->assertSame(1, $run->error_count);
+        $this->assertSame(0, DB::table('product_supplier')->count());
+    }
+
     public function test_a_row_can_make_a_supplier_the_primary_one(): void
     {
         $widget = $this->product('WIDGET');

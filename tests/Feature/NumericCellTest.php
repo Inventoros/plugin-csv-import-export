@@ -9,6 +9,18 @@ use Inventoros\Plugins\CsvImportExport\Tests\TestCase;
 
 final class NumericCellTest extends TestCase
 {
+    public function test_amounts_must_fit_the_column_after_rounding(): void
+    {
+        $run = $this->import($this->admin, 'customers', $this->csv([
+            ['code', 'name', 'credit_limit'],
+            ['A', 'Maximum', '9999999999.99'],
+            ['B', 'Rounds up past maximum', '9999999999.999'],
+            ['C', 'Not finite', '1e900'],
+        ]));
+
+        $this->assertSame([1, 2], [$run->created_count, $run->error_count]);
+    }
+
     public function test_malformed_grouping_does_not_multiply_an_amount_or_count(): void
     {
         $customers = $this->import($this->admin, 'customers', $this->csv([
