@@ -44,7 +44,7 @@ Rules that apply to every record type:
 | Customers | code, else email | code, name, company_name, contact_name, email, phone, billing_* and shipping_* address fields, tax_id, payment_terms, credit_limit, currency, notes, is_active | Create Customers to create, Edit Customers to update |
 | Locations and bins | code | code, name, warehouse_code, description, aisle, shelf, bin, capacity, is_active | Manage Locations, and access to the warehouse |
 | Stock levels | SKU or barcode (product or variant) and location code | sku, location_code, quantity, reason, notes | Manage Stock, and access to the location's warehouse |
-| Supplier price lists | product SKU and supplier code (or name) | sku, supplier_code, supplier_name, supplier_sku, cost_price, lead_time_days, minimum_order_quantity, is_primary | Edit Products |
+| Supplier price lists | product SKU and supplier code (or name) | sku, supplier_code, supplier_name, supplier_sku, cost_price, lead_time_days, minimum_order_quantity, is_primary, cost_currency (where supported) | Edit Products |
 
 A code held by a deleted supplier or customer is reported rather than reused; restore the record or use another code. When several records share a name or email, add a code column to tell them apart.
 

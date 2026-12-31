@@ -66,6 +66,7 @@
         "supplier_name": "Название поставщика",
         "supplier_sku": "SKU поставщика",
         "cost_price": "Себестоимость",
+        "cost_currency": "Валюта себестоимости",
         "lead_time_days": "Срок поставки (дни)",
         "minimum_order_quantity": "Минимальное количество заказа",
         "is_primary": "Основной поставщик"

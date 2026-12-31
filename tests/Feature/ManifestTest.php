@@ -6,6 +6,7 @@ namespace Inventoros\Plugins\CsvImportExport\Tests\Feature;
 
 use App\Services\Plugins\PluginRequirements;
 use Inventoros\Plugins\CsvImportExport\CsvImportExportPlugin;
+use Inventoros\Plugins\CsvImportExport\Entities\Registry;
 use Inventoros\Plugins\CsvImportExport\Tests\TestCase;
 
 final class ManifestTest extends TestCase
@@ -65,6 +66,16 @@ final class ManifestTest extends TestCase
         $this->assertFileExists($root.$manifest['icon']);
         $this->assertFileExists($root.$manifest['icon_png']);
         $this->assertSame([512, 512], array_slice((array) getimagesize($root.$manifest['icon_png']), 0, 2));
+    }
+
+    public function test_each_mappable_field_has_a_label(): void
+    {
+        $locale = json_decode((string) file_get_contents(dirname(__DIR__, 2).'/ui/src/locales/en.json'), true);
+        foreach (Registry::keys() as $key) {
+            foreach (Registry::get($key)->fields() as $field) {
+                $this->assertNotEmpty($locale['fields'][$field->name] ?? null, $key.'.'.$field->name);
+            }
+        }
     }
 
     public function test_every_locale_has_the_same_messages_as_english(): void

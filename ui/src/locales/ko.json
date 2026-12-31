@@ -66,6 +66,7 @@
         "supplier_name": "공급업체 이름",
         "supplier_sku": "공급업체 SKU",
         "cost_price": "원가",
+        "cost_currency": "원가 통화",
         "lead_time_days": "리드 타임(일)",
         "minimum_order_quantity": "최소 주문 수량",
         "is_primary": "주 공급업체"

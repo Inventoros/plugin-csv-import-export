@@ -6,6 +6,8 @@ All notable changes to this plugin are documented here. The format follows [Keep
 
 ### Added
 
+- The supplier cost currency field has a label in all 14 interface languages.
+
 - Supplier price lists include the cost currency on compatible versions of Inventoros. The optional column works in CSV and XLSX imports and exports.
 
 ### Fixed
