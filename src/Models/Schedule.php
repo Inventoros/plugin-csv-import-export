@@ -87,12 +87,12 @@ final class Schedule extends Model
 
         if ($this->frequency === self::WEEKLY) {
             $day = (int) ($this->day_of_week ?? 1);
-            $candidate = $candidate->addDays(($day - $candidate->dayOfWeek + 7) % 7);
+            $candidate = $local->addDays(($day - $local->dayOfWeek + 7) % 7)->setTime($hour, $minute);
             if ($candidate->lessThanOrEqualTo($local)) {
-                $candidate = $candidate->addWeek();
+                $candidate = $candidate->addWeek()->setTime($hour, $minute);
             }
         } elseif ($candidate->lessThanOrEqualTo($local)) {
-            $candidate = $candidate->addDay();
+            $candidate = $local->addDay()->setTime($hour, $minute);
         }
 
         return $candidate->setTimezone('UTC');

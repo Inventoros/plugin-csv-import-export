@@ -54,6 +54,17 @@ final class SchedulesTest extends TestCase
         $this->assertSame('2026-10-12 10:30:00', $schedule->nextRunAfter(now())->format('Y-m-d H:i:s'), 'next Monday');
     }
 
+    public function test_schedules_keep_their_local_time_after_a_skipped_hour(): void
+    {
+        $this->organization->forceFill(['timezone' => 'America/Toronto'])->save();
+        $schedule = new Schedule(['organization_id' => $this->organization->id, 'frequency' => 'daily', 'time_of_day' => '02:30']);
+        $after = CarbonImmutable::parse('2026-03-08 16:00', 'UTC');
+
+        $this->assertSame('2026-03-09 06:30', $schedule->nextRunAfter($after)->format('Y-m-d H:i'));
+        $schedule->forceFill(['frequency' => 'weekly', 'day_of_week' => 0]);
+        $this->assertSame('2026-03-15 06:30', $schedule->nextRunAfter($after)->format('Y-m-d H:i'));
+    }
+
     public function test_bad_destinations_are_refused(): void
     {
         $post = fn (array $overrides) => $this->actingAs($this->admin)->post('/p/csv-import-export/actions/schedules', $this->payload($overrides));

@@ -6,6 +6,8 @@ All notable changes to this plugin are documented here. The format follows [Keep
 
 ### Fixed
 
+- Daily and weekly exports return to the selected local time after the spring clock change.
+
 - A UTF-8 byte-order mark before a quoted first header no longer splits that column at embedded separators.
 
 - Templates prefer an exact header match and leave duplicate or ambiguous columns for manual mapping.
