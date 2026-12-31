@@ -51,6 +51,18 @@ final class CustomersAndLocationsImportTest extends TestCase
         $this->assertFalse(Customer::withoutGlobalScopes()->where('code', 'C-2')->exists());
     }
 
+    public function test_capacity_must_fit_an_integer_column(): void
+    {
+        $run = $this->import($this->admin, 'locations', $this->csv([
+            ['code', 'name', 'capacity'],
+            ['A', 'Valid', '2,147,483,647'],
+            ['B', 'Too large', '2147483648'],
+            ['C', 'Beyond PHP integers', '999999999999999999999'],
+        ]));
+
+        $this->assertSame([1, 2], [$run->created_count, $run->error_count]);
+    }
+
     public function test_locations_are_created_in_warehouses_matched_by_code(): void
     {
         $main = $this->warehouse('MAIN');

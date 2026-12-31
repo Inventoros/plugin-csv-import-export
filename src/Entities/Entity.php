@@ -133,6 +133,13 @@ abstract class Entity
                     return null;
                 }
                 $value = (int) $clean;
+                // The core stores quantities, capacity and lead times in
+                // integer columns. SQLite alone accepts wider values.
+                if ($value < -2147483648 || $value > 2147483647) {
+                    $plan->error($field->name, 'Must be between -2147483648 and 2147483647.');
+
+                    return null;
+                }
                 if ($field->min !== null && $value < $field->min) {
                     $plan->error($field->name, "Must be at least {$field->min}.");
 

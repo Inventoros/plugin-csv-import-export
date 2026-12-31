@@ -6,6 +6,8 @@ All notable changes to this plugin are documented here. The format follows [Keep
 
 ### Fixed
 
+- Dry runs flag whole numbers outside the supported database range before an import can fail or truncate them.
+
 - Daily and weekly exports return to the selected local time after the spring clock change.
 
 - A UTF-8 byte-order mark before a quoted first header no longer splits that column at embedded separators.
