@@ -100,6 +100,9 @@ final class CustomersEntity extends Entity
         }
 
         $existing = $matches->first();
+        if ($existing !== null && ($first = $context->seen('customer:'.$existing->id, $line)) !== null) {
+            return $plan->error($code !== null ? 'code' : 'email', "The same customer is already on line {$first}.");
+        }
 
         if ($existing === null && $code !== null
             && Customer::withTrashed()->withoutGlobalScope(OrganizationScope::class)

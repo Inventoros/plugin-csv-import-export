@@ -12,6 +12,18 @@ use Inventoros\Plugins\CsvImportExport\Tests\TestCase;
 
 final class CustomersAndLocationsImportTest extends TestCase
 {
+    public function test_a_customer_cannot_be_changed_twice_using_email_then_code(): void
+    {
+        $customer = Customer::factory()->create(['organization_id' => $this->organization->id, 'code' => 'A', 'email' => 'a@example.com']);
+        $run = $this->import($this->admin, 'customers', $this->csv([
+            ['code', 'email', 'phone'],
+            ['', 'a@example.com', '555-0001'],
+            ['A', '', '555-0002'],
+        ]));
+        $this->assertSame([1, 1], [$run->updated_count, $run->error_count]);
+        $this->assertSame('555-0001', $customer->fresh()->phone);
+    }
+
     public function test_customers_are_matched_by_code_then_email_and_fire_core_hooks(): void
     {
         $created = [];

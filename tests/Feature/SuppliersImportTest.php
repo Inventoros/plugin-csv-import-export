@@ -17,6 +17,19 @@ final class SuppliersImportTest extends TestCase
         return Supplier::withoutGlobalScopes()->where('organization_id', $this->organization->id);
     }
 
+    public function test_a_supplier_cannot_be_changed_twice_using_code_then_name(): void
+    {
+        SupplierFactory::new()->create(['organization_id' => $this->organization->id, 'code' => 'NW', 'name' => 'Northwind']);
+        $run = $this->import($this->admin, 'suppliers', $this->csv([
+            ['code', 'name', 'phone'],
+            ['NW', '', '555-0001'],
+            ['', 'Northwind', '555-0002'],
+        ]));
+
+        $this->assertSame([1, 1], [$run->updated_count, $run->error_count]);
+        $this->assertSame('555-0001', $this->suppliers()->sole()->phone);
+    }
+
     public function test_uploading_suggests_a_mapping_from_the_headers(): void
     {
         $this->upload($this->admin, 'suppliers', $this->csv([
