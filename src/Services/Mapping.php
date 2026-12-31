@@ -111,7 +111,7 @@ final class Mapping
         $mapping = [];
         foreach ($entity->fields() as $field) {
             $index = $input[$field->name] ?? null;
-            if ($index === null || $index === '' || ! is_numeric($index)) {
+            if (! is_int($index) && ! (is_string($index) && ctype_digit($index))) {
                 continue;
             }
             $index = (int) $index;
