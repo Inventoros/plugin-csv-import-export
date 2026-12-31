@@ -6,6 +6,8 @@ All notable changes to this plugin are documented here. The format follows [Keep
 
 ### Added
 
+- Upload tab-separated .tsv files directly from the file picker.
+
 - CSV imports recognise Excel separator directives for comma, tab, pipe and semicolon files.
 
 - The supplier cost currency field has a label in all 14 interface languages.

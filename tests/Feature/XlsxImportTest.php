@@ -80,6 +80,14 @@ final class XlsxImportTest extends TestCase
         $this->assertSame(0, Supplier::withoutGlobalScopes()->count());
     }
 
+    public function test_tab_separated_supplier_exports_can_be_uploaded_as_tsv(): void
+    {
+        $this->upload($this->admin, 'suppliers', "code\tname\nV1\tGreen Co\n", 'vendors.tsv')
+            ->assertSessionHasNoErrors()->assertRedirect();
+
+        $this->assertSame(['code' => 0, 'name' => 1], Run::query()->sole()->mapping);
+    }
+
     public function test_a_csv_renamed_to_xlsx_is_still_read_as_csv(): void
     {
         $this->actingAs($this->admin)->post('/p/csv-import-export/actions/imports', [

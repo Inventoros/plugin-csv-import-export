@@ -37,7 +37,7 @@ final class ImportController extends Controller
 
         $validated = $request->validate([
             'entity' => ['required', 'string', Rule::in(Registry::keys())],
-            'file' => ['required', 'file', 'max:'.Files::MAX_UPLOAD_KB, 'extensions:csv,txt,xlsx'],
+            'file' => ['required', 'file', 'max:'.Files::MAX_UPLOAD_KB, 'extensions:csv,tsv,txt,xlsx'],
             'template_id' => ['nullable', 'integer'],
         ]);
 

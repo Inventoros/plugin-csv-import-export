@@ -16,6 +16,7 @@ How files are read, how rows are matched, and what each record type accepts.
 
 - CSV or XLSX, up to 20 MB and 100,000 data rows. The first row names the columns.
 - An optional Excel separator directive (for example, sep=;) may appear on a line before the CSV header.
+- Tab-separated files can be uploaded directly with the .tsv extension.
 - The format is detected from the file's content, not its name.
 - CSV: comma, semicolon, tab or pipe separated (detected from the header line), UTF-8 with or without a byte-order mark, or Windows-1252.
 - XLSX: the first worksheet is read, values only. A formula cell imports the value Excel saved with it; formulas are never calculated.
