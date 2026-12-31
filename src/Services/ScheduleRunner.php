@@ -147,7 +147,9 @@ final class ScheduleRunner
         $stream = fopen(Files::absolute((string) $run->file_path), 'rb');
 
         try {
-            Storage::disk((string) $schedule->disk)->writeStream($target, $stream);
+            if (! is_resource($stream) || ! Storage::disk((string) $schedule->disk)->writeStream($target, $stream)) {
+                return $this->record($schedule, 'failed', 'The export could not be written to the storage disk.');
+            }
         } finally {
             if (is_resource($stream)) {
                 fclose($stream);

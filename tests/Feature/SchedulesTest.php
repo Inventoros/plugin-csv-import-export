@@ -114,6 +114,21 @@ final class SchedulesTest extends TestCase
         $this->assertSame('sent', $schedule->fresh()->last_status);
     }
 
+    public function test_a_failed_storage_write_is_not_reported_as_stored(): void
+    {
+        config(['filesystems.disks.exports' => ['driver' => 'local']]);
+        $disk = \Mockery::mock(\Illuminate\Contracts\Filesystem\Filesystem::class);
+        $disk->shouldReceive('writeStream')->once()->andReturn(false);
+        Storage::set('exports', $disk);
+        $this->actingAs($this->admin)->post('/p/csv-import-export/actions/schedules', $this->payload([
+            'destination' => 'storage', 'disk' => 'exports', 'recipients' => null,
+        ]))->assertSessionHasNoErrors();
+
+        $schedule = Schedule::query()->sole();
+        $this->assertSame('failed', app(ScheduleRunner::class)->deliver($schedule));
+        $this->assertSame('failed', $schedule->fresh()->last_status);
+    }
+
     public function test_a_scheduled_export_can_be_written_to_a_storage_disk(): void
     {
         config(['filesystems.disks.exports' => ['driver' => 'local', 'root' => storage_path('framework/testing/exports')]]);

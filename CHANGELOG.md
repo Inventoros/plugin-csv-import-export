@@ -16,6 +16,8 @@ All notable changes to this plugin are documented here. The format follows [Keep
 
 ### Fixed
 
+- A scheduled export reports a failed delivery when a storage disk returns false without throwing an exception.
+
 - A file cannot update an existing customer or supplier twice by alternating between its code and its email address or name.
 
 - Dry runs catch non-finite amounts and values that exceed the customer credit limit or supplier cost column after rounding.
