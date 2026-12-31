@@ -145,10 +145,14 @@ final class SpreadsheetReader
                 }
                 $header = self::stripBom($first);
             } while (trim($header) === '');
-            $delimiter = self::delimiter(self::utf8($header));
-            // A BOM before an opening quote stops fgetcsv recognising the
-            // enclosure, so skip the bytes before parsing the first row.
-            fseek($handle, -strlen($header), SEEK_CUR);
+            if (preg_match('/^sep=([,;\t|])$/iD', rtrim($header, "\r\n"), $matches) === 1) {
+                // Excel's separator directive is metadata, not a column.
+                $delimiter = $matches[1];
+            } else {
+                $delimiter = self::delimiter(self::utf8($header));
+                // Skip any BOM before parsing the first quoted header.
+                fseek($handle, -strlen($header), SEEK_CUR);
+            }
 
             $read = 0;
             while (($row = fgetcsv($handle, null, $delimiter, '"', '')) !== false) {

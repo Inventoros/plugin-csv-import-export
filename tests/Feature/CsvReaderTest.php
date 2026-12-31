@@ -9,6 +9,21 @@ use PHPUnit\Framework\TestCase;
 
 final class CsvReaderTest extends TestCase
 {
+    public function test_an_excel_separator_directive_is_not_imported_as_the_header(): void
+    {
+        $path = tempnam(sys_get_temp_dir(), 'csv-reader-');
+        $target = tempnam(sys_get_temp_dir(), 'csv-copy-');
+        try {
+            file_put_contents($path, "\xEF\xBB\xBFsep=;\r\nCode;Name\r\n001;Acme\r\n");
+            $this->assertSame(['Code', 'Name'], SpreadsheetReader::preview($path, 'csv')['headers']);
+            $this->assertSame(1, SpreadsheetReader::toWorkingCopy($path, 'csv', $target));
+            $this->assertSame([2 => ['001', 'Acme']], iterator_to_array(SpreadsheetReader::rows($target)));
+        } finally {
+            unlink($path);
+            unlink($target);
+        }
+    }
+
     public function test_separator_detection_skips_leading_blank_lines(): void
     {
         $path = tempnam(sys_get_temp_dir(), 'csv-reader-');
