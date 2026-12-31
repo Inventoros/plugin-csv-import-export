@@ -4,6 +4,10 @@ All notable changes to this plugin are documented here. The format follows [Keep
 
 ## [Unreleased]
 
+### Fixed
+
+- Saved mappings now distinguish non-Latin column names when the next file has its columns in a different order.
+
 ### Changed
 
 - The price list test gives its existing supplier link a cost currency, as current Inventoros versions do.

@@ -42,7 +42,7 @@ final class Field
 
     public static function normalise(string $header): string
     {
-        return trim((string) preg_replace('/[^a-z0-9]+/', '_', strtolower(trim($header))), '_');
+        return trim((string) preg_replace('/[^\p{L}\p{M}\p{N}]+/u', '_', mb_strtolower(trim($header))), '_');
     }
 
     public function matches(string $header): bool
