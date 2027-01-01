@@ -28,8 +28,9 @@ final class NumericCellTest extends TestCase
             ['A', 'Valid', '$1,234.50'],
             ['B', 'Decimal comma', '4,25'],
             ['C', 'Mixed separators', '1.234,56'],
+            ['D', 'Decimal comma after zero', '0,500'],
         ]));
-        $this->assertSame([1, 2], [$customers->created_count, $customers->error_count]);
+        $this->assertSame([1, 3], [$customers->created_count, $customers->error_count]);
         $this->assertSame(1234.50, (float) Customer::withoutGlobalScopes()->where('code', 'A')->value('credit_limit'));
 
         $locations = $this->import($this->admin, 'locations', $this->csv([
