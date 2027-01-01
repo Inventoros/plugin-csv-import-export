@@ -236,7 +236,7 @@ abstract class Entity
      */
     private static function ungroup(string $number): string
     {
-        if (preg_match('/^[+-]?\d{1,3}([, ])\d{3}(?:\1\d{3})*(?:\.\d+)?$/D', $number, $parts) === 1) {
+        if (preg_match('/^[+-]?[1-9]\d{0,2}([, ])\d{3}(?:\1\d{3})*(?:\.\d+)?$/D', $number, $parts) === 1) {
             return str_replace($parts[1], '', $number);
         }
 
